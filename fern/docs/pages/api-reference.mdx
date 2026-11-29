@@ -1,10 +1,10 @@
 ---
 title: API Reference
-description: 팀러너스 주식회사가 운영하는 한국에이아이통신 REST API의 인증과 기본 URL을 안내합니다.
+description: 팀러너스 주식회사가 운영하는 한국AI통신 REST API의 인증과 기본 URL을 안내합니다.
 slug: api-reference
 ---
 
-이 문서는 팀러너스 주식회사가 운영하는 한국에이아이통신(한국AI통신)의 REST API 레퍼런스입니다. [한국에이아이통신 운영사와 공식 채널](https://koreaaitel.com/verify)
+이 문서는 팀러너스 주식회사가 운영하는 한국AI통신(한국에이아이통신)의 REST API 레퍼런스입니다. [한국AI통신 운영사와 공식 채널](https://koreaaitel.com/verify)
 
 ## Base URL
 
@@ -35,3 +35,6 @@ curl "https://api.koreaaitel.com/v1/accounts/$CLAWOPS_ACCOUNT_ID/calls" \
 - [카카오 비즈니스 시작하기](/kakao-business-start) — 비즈니스 채널 준비와 연결
 - [알림톡 보내기](/kakao-alimtalk) — 템플릿 조회와 알림톡 발송
 - [통화 전환 결과](/call-transfers) — 전환 결과 조회와 callback 처리
+
+{/* 운영 주체 구조화 데이터: Fern 기본 TechArticle 에 publisher·author 가 없어 koreaaitel.com 홈과 같은 Organization(@id)을 함께 낸다. */}
+<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://koreaaitel.com/#organization", "name": "한국AI통신", "alternateName": ["한국에이아이통신", "KAT", "Korea AI Telecom", "ClawOps", "클로옵스", "TeamLearners Inc."], "legalName": "팀러너스 주식회사", "url": "https://koreaaitel.com", "logo": {"@type": "ImageObject", "url": "https://koreaaitel.com/logo.png", "width": 512, "height": 512}, "sameAs": ["https://github.com/koreaaitel", "https://www.linkedin.com/company/koreaaitel/", "https://blog.naver.com/koreaaitel_official", "https://www.threads.com/@koreaaitel", "https://www.instagram.com/koreaaitel/", "https://x.com/koreaaitel", "https://www.npmjs.com/package/@teamlearners/clawops", "https://pypi.org/project/clawops/", "https://www.wikidata.org/wiki/Q142126515"]}, {"@type": "WebPage", "@id": "https://docs.koreaaitel.com/api-reference#webpage", "url": "https://docs.koreaaitel.com/api-reference", "inLanguage": "ko", "author": {"@id": "https://koreaaitel.com/#organization"}, "publisher": {"@id": "https://koreaaitel.com/#organization"}}]}) }} />
