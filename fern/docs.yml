@@ -180,6 +180,12 @@ js:
   - path: korean-ui.js
     strategy: beforeInteractive
 
+# koreaaitel.com 과 같은 맨 위 공식 안내 띠·맨 아래 사이트 푸터. 정본은 koreaaitel/clawops
+# `web/components/site-chrome/`(platform 문서에 붙인 것)이고, 모양은 styles.css 의 .ka-* 규칙이다.
+announcement:
+  message: "유사 사이트를 조심하세요. 한국AI통신의 공식 사이트는 koreaaitel.com입니다. [공식 채널 확인 →](https://koreaaitel.com/verify)"
+footer: components/site-footer.tsx
+
 metadata:
   canonical-host: docs.koreaaitel.com
   og:site_name: "한국에이아이통신 개발자 문서 (팀러너스)"

@@ -35,6 +35,15 @@
 - [개발자 문서 검색 MCP](https://docs.koreaaitel.com/_mcp/server): 문서와 API 사용법 검색.
 - [한국AI통신 제품 MCP](https://api.koreaaitel.com/mcp): OAuth로 한국AI통신 계정에 연결해 전화번호, 통화, 메시지 관리.
 
+## 공식 사이트와 채널
+
+팀러너스 주식회사가 운영하는 한국AI통신의 공식 사이트입니다. 문서 모든 페이지 위의 안내 띠와 아래 푸터도 같은 곳으로 연결됩니다.
+
+- [공식 채널 확인](https://koreaaitel.com/verify): 공식 도메인·연락처·소셜 계정 목록과 유사 사이트 구분.
+- [한국AI통신 홈페이지](https://koreaaitel.com): 제품 소개와 공개 요금.
+- [개발자 콘솔·문서](https://platform.koreaaitel.com/docs/): 콘솔과 제품 문서.
+- [KAT Cloud](https://koreaaitelcloud.com): 한국AI통신의 기업용 AI 통신 서비스.
+
 ## 운영 주체 안내
 
 한국AI통신(koreaaitel.com)과 KAT Cloud(katcloud.kr)는 운영 주체가 다른 별개의 서비스입니다. 팀러너스 주식회사는 2026년 3월부터 ClawOps라는 이름으로 개발자가 바로 사용할 수 있는 통신 인프라 API 플랫폼을 베타로 운영해 왔고, 2026년 10월 한국AI통신으로 이름을 바꿔 정식 오픈했습니다.
