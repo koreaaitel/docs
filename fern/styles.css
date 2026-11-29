@@ -87,3 +87,127 @@ audio.clawops-voice-preview {
   background: rgba(250, 250, 249, 0.92);
   color: rgb(23, 23, 23);
 }
+
+/* ───────── koreaaitel.com 사이트 푸터(components/site-footer.tsx) ─────────
+   정본: koreaaitel/clawops `web/components/site-chrome/site-chrome.css`(원본은 koreaaitel/web `home.css`).
+   값을 바꿀 땐 사이트(디자인 시스템)부터 바꾸고 여기에 옮긴다. 사이트는 밝은 화면만 있어서 문서 다크 테마에서도 밝게 그린다. */
+
+.ka-site {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-32: 128px;
+  --radius-sm: 6px;
+  --radius-frame: 12px;
+  --radius-pill: 980px;
+  --stroke-hairline: 1px;
+  --stroke-strong: 2px;
+  --container-max: 1120px;
+  --gutter: 24px;
+  --ka-nav-height: 56px;
+  --header-height: var(--ka-nav-height);
+  --measure: 40em;
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif;
+
+  --surface-000: #ffffff;
+  --surface-100: #ffffff;
+  --surface-200: #f5f5f7;
+  --surface-inverse: #000000;
+  --on-inverse: #f5f5f7;
+  --on-inverse-muted: #a1a1a6;
+  --line-100: #e5e5ea;
+  --line-300: #86868b;
+  --ink-950: #1d1d1f;
+  --ink-700: #424245;
+  --ink-500: #6e6e73;
+  --primary: #1d1d1f;
+  --primary-hover: #424245;
+  --on-primary: #ffffff;
+  --link: #1d1d1f;
+}
+.ka-site{background:var(--surface-000);color:var(--ink-950);font-family:var(--font-sans);letter-spacing:-.01em;-webkit-font-smoothing:antialiased;word-break:keep-all;min-height:100vh}
+.ka-site :focus-visible{outline:var(--stroke-strong) solid var(--primary);outline-offset:3px}
+.ka-container{max-width:var(--container-max);margin:0 auto;padding:0 var(--gutter)}
+.ka-wordmark{display:block;color:var(--ink-950);text-decoration:none}
+.ka-wordmark svg{display:block;height:18px;width:auto}
+
+/* platform 에 끼워 넣는 조각(띠·머리·푸터)은 화면 전체가 아니라서 높이·바탕을 풀어 둔다. */
+.ka-site.ka-site--chrome{min-height:0;background:transparent}
+.ka-site.ka-site--chrome.ka-official-notice{background:var(--surface-inverse)}
+
+/* ───────── 푸터(사이트 home.css 와 같은 규칙) ───────── */
+.ka-footer{background:var(--surface-200);padding:var(--space-16) 0 var(--space-8)}
+.ka-footer nav{display:flex;flex-direction:column;gap:var(--space-3)}
+.ka-footer nav strong{font:600 14px/21px var(--font-sans);color:var(--ink-950);margin-bottom:var(--space-1)}
+.ka-footer nav a{font:400 14px/21px var(--font-sans);color:var(--ink-700);text-decoration:none}
+.ka-footer nav a:hover{color:var(--ink-950);text-decoration:underline;text-underline-offset:3px}
+.ka-footer__legal{padding-top:var(--space-6);display:flex;flex-direction:column;gap:var(--space-2);font:400 14px/21px var(--font-sans);color:var(--ink-500);font-variant-numeric:tabular-nums}
+.ka-footer__legal p{margin:0;display:flex;flex-wrap:wrap;gap:0 var(--space-3)}
+.ka-footer__legal p span + span::before{content:"·";margin-right:var(--space-3)}
+.ka-site .ka-footer .ka-wordmark{display:block;line-height:21px}
+.ka-site .ka-footer nav{gap:var(--space-2)}
+.ka-site .ka-footer nav strong{margin-bottom:var(--space-2)}
+.ka-site .ka-footer{border-top:var(--stroke-hairline) solid var(--line-100)}
+.ka-site .ka-footer__top{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-4);padding-bottom:var(--space-8)}
+.ka-site .ka-footer__top p{margin:0;font:400 14px/21px var(--font-sans);color:var(--ink-700)}
+.ka-site .ka-footer__top .ka-footer__about{flex-basis:100%;color:var(--ink-500)}
+.ka-site .ka-footer__cols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--space-8) var(--space-6);padding-bottom:var(--space-12);border-bottom:var(--stroke-hairline) solid var(--line-100)}
+.ka-site .ka-footer__cols nav{display:flex;flex-direction:column;gap:var(--space-2)}
+.ka-site .ka-footer__cols strong{margin-bottom:var(--space-2);font:600 14px/21px var(--font-sans);color:var(--ink-950)}
+.ka-site .ka-footer__cols a{font:400 14px/21px var(--font-sans);color:var(--ink-700);text-decoration:none;word-break:keep-all}
+.ka-site .ka-footer__cols a:hover{color:var(--ink-950);text-decoration:underline;text-underline-offset:3px}
+.ka-site .ka-footer__policies{display:flex;flex-direction:row;flex-wrap:wrap;gap:var(--space-2) var(--space-6);margin-bottom:var(--space-2)}
+.ka-site .ka-footer__policies a{font:600 14px/21px var(--font-sans);color:var(--ink-950);text-decoration:none}
+.ka-site .ka-footer__policies a:hover{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:880px){.ka-site .ka-footer__cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.ka-site .ka-footer__cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ka-site .ka-footer nav.ka-footer__policies{gap:var(--space-2) var(--space-6);margin-bottom:0}
+.ka-site .ka-footer__legal-top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-4);margin-bottom:var(--space-2)}
+/* 누르는 칸은 44px 이고, 음수 여백으로 약관 줄 높이와 오른쪽 끝을 유지한다. */
+.ka-site .ka-footer nav.ka-footer__social{flex-direction:row;flex-shrink:0;gap:0;margin:-12px -12px -12px 0}
+.ka-site .ka-footer__social a{display:flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--ink-700)}
+.ka-site .ka-footer__social a:hover{color:var(--ink-950)}
+
+
+/* ───────── 공식 안내 띠(docs.yml announcement) ─────────
+   koreaaitel.com 헤더 맨 위 `.ka-official-notice` 와 같은 모양: 검은 바탕·밝은 글자·밑줄 링크, 높이 2.5rem.
+   사이트 띠처럼 닫을 수 없게 닫기 버튼을 숨기고, 외부 링크 아이콘도 뺀다.
+   Fern 은 띠를 높이 0 에서 펼쳐 보이는데(인라인 style), 스크립트가 늦거나 없어도 처음부터 보이게 고정한다. */
+#fern-announcement {
+  height: auto !important;
+  opacity: 1 !important;
+  background: #000000;
+  color: #f5f5f7;
+  font: 500 0.875rem/1.25 "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+}
+#fern-announcement > div {
+  min-height: 2.5rem;
+  padding-block: 0.5rem;
+}
+#fern-announcement p {
+  margin: 0;
+}
+#fern-announcement a {
+  margin-left: 16px;
+  color: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+}
+#fern-announcement a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+#fern-announcement .external-link-icon,
+#fern-announcement button[aria-label="Dismiss announcement"] {
+  display: none;
+}
