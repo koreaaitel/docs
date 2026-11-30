@@ -11,7 +11,7 @@ type MenuGroup = { title: string; links: MenuLink[] }
 
 const site = (path: string) => new URL(path, PUBLIC_SITE_ORIGIN).href
 
-const DOCS = "https://platform.koreaaitel.com/docs/"
+const DOCS = "https://koreaaitel.com/docs/"
 const STATUS = "https://status.koreaaitel.com/"
 const GITHUB = "https://github.com/koreaaitel"
 const API_REFERENCE_URL = "https://docs.koreaaitel.com/api-reference"

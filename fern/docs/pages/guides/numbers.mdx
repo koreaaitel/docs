@@ -113,7 +113,7 @@ console.log(number.number, number.routingType);
 }
 ```
 
-`smsSender.registered`가 `true`이면 `senderNumberId`로 등록된 문자 발신번호를 확인할 수 있습니다. `false`여도 전화번호 발급은 성공입니다. `smsSender.reason`을 확인하고 사유를 해결한 후 [문자 발신번호를 등록](https://platform.koreaaitel.com/docs/sender-numbers)해야 이 번호로 문자를 보낼 수 있습니다.
+`smsSender.registered`가 `true`이면 `senderNumberId`로 등록된 문자 발신번호를 확인할 수 있습니다. `false`여도 전화번호 발급은 성공입니다. `smsSender.reason`을 확인하고 사유를 해결한 후 [문자 발신번호를 등록](https://koreaaitel.com/docs/sender-numbers)해야 이 번호로 문자를 보낼 수 있습니다.
 
 <Warning>
   `{}`로 발급받으면 `routingType`이 `webhook`이고 `webhookUrl`이 비어 있습니다. 이 상태에서는 들어오는 전화를 거절합니다. 전화를 받으려면 [착신 라우팅](#착신-라우팅)을 설정하세요.
@@ -130,7 +130,7 @@ console.log(number.number, number.routingType);
 | 계정에 활성 구독이 있어야 합니다. | `403` |
 | 요금제의 회선 수 한도 안이어야 합니다. 한도를 넘겨 발급하려면 회선 추가 부가서비스가 필요합니다. | `422` |
 
-번호 풀이 비어 있으면 `503`이 반환됩니다. 잠시 후 다시 시도하세요. 기존 통신사의 070·지역번호·대표번호를 그대로 한국AI통신으로 옮기려면 [번호이동 신청 및 서류 안내](https://platform.koreaaitel.com/docs/phone-numbers#다른-통신사-번호-번호이동)를 확인하세요.
+번호 풀이 비어 있으면 `503`이 반환됩니다. 잠시 후 다시 시도하세요. 기존 통신사의 070·지역번호·대표번호를 그대로 한국AI통신으로 옮기려면 [번호이동 신청 및 서류 안내](https://koreaaitel.com/docs/phone-numbers#다른-통신사-번호-번호이동)를 확인하세요.
 
 ## 번호 목록 조회
 
