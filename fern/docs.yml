@@ -107,6 +107,10 @@ navigation:
                 path: docs/pages/guides/email-suppression.mdx
       - section: SDKs
         contents:
+          - page: Verify 번호 인증
+            path: docs/pages/sdks/verify.mdx
+          - page: Verify REST와 웹훅
+            path: docs/pages/sdks/verify-rest.mdx
           - page: TypeScript / JavaScript
             path: docs/pages/sdks/typescript.mdx
             icon: fa-brands fa-js
