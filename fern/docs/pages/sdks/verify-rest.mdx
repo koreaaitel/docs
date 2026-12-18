@@ -57,6 +57,8 @@ page = kat.verify.list_bindings(app_id=app_id, external_user_id=user_id)
 
 ### 재검증
 
+배포된 서버가 기기 챌린지의 `idempotencyKey`를 지원하는지 먼저 확인하세요. 구버전에서는 중복 방지를 보장할 수 없습니다. 키는 인증 수단으로 사용할 수 없습니다.
+
 고객사 서버에서 사용자의 한 작업에 키 하나를 정하고 저장합니다. 동일 작업을 네트워크 오류로 재시도할 때에는 같은 키를 사용합니다. 키는 영문, 숫자와 `_.:@-`만 사용하는 1~128자의 불투명한 값입니다. 번호나 개인정보를 넣지 마세요.
 
 ```json
@@ -87,6 +89,10 @@ proof = kat.verify.create_binding_challenge(
 | --- | --- |
 | POST /sdk/v2/verification-sessions/&#123;sid&#125;/start | publicKey에 SPKI DER Base64를 보냅니다. 최초 응답의 sendTo와 body로 문자 작성 화면을 엽니다. |
 | POST /sdk/v2/verification-sessions/&#123;sid&#125;/complete | challenge와 앱의 signature를 보냅니다. pending이면 유효시간 내에 간격을 두고 재확인합니다. |
+
+## 수신 문자 보호
+
+인증에 사용한 문자도 일반 수신 내역에 남으며, `message.received` 구독자에게 전화번호와 본문이 전달될 수 있습니다. 인증 전용 수신번호를 사용하고 계정의 이벤트 구독과 수신 내역 접근 권한을 확인하세요. 요청 본문을 로그에 기록하지 말고 보관 기간과 삭제 절차를 정하세요.
 
 ## 웹훅 서명과 중복 처리
 
