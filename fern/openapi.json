@@ -30809,6 +30809,27 @@
             }
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "idempotencyKey": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:@-]{1,128}$",
+                    "description": "같은 연결에서 같은 키를 재사용하면 409 challenge_already_requested를 반환하고 기존 난수를 유지합니다. 독립적인 재검증은 새 키를 사용합니다."
+                  }
+                }
+              },
+              "example": {
+                "idempotencyKey": "recheck-1"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "기기 재검증 난수 발급",
