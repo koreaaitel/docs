@@ -134,3 +134,55 @@ SDK는 URL 뒤에 필드명 순서대로 각 이름과 값을 이어 붙여 HMAC
 | 422 channel_unavailable | 인증 수신번호 설정을 확인합니다. |
 | 429 verify_rate_limited, rate_limited | Retry-After를 지켜 대기하고 세션 만료 여부를 먼저 확인합니다. |
 | 503 verify_stopped, verify_unavailable | 자동 재시도를 중지하고 서비스 상태를 확인합니다. |
+
+## 공용 070 사용자 등록 관리 · iOS 개발 미리보기
+
+<Warning>
+  다음 예시는 출시 전 SDK 브랜치용입니다. 일반 계정에서는 비활성 상태입니다.
+  등록 성공만으로 010 표시나 통화 발신이 허용되지 않습니다.
+</Warning>
+
+고객사 서버는 로그인한 사용자의 Verify 세션을 다시 조회합니다. 해당 앱과 사용자의 iOS 세션에서
+`phoneNumberVerified`와 `deviceBound`가 모두 참인지 확인하고, 응답의 `deviceBindingId`를 사용합니다.
+공용 070은 조직에 현재 배정된 번호 중 서버 정책으로 선택합니다. 앱에서 넘긴 사용자 ID, 발신번호, 인증 성공값을 사용하지 않습니다.
+
+모든 요청에는 서버 키와 두 Verify 사용자 헤더가 필요합니다. 아래 경로의 `rid`는 등록 결과의 `registrationId`입니다.
+
+| 동작 | REST | Node.js | Python |
+| --- | --- | --- | --- |
+| 등록 | POST /v2/caller-registrations | createCallerRegistration | create_caller_registration |
+| 조회 | GET /v2/caller-registrations/rid | getCallerRegistration | get_caller_registration |
+| 중지 | POST /v2/caller-registrations/rid/suspend | suspendCallerRegistration | suspend_caller_registration |
+| 해제 | DELETE /v2/caller-registrations/rid | revokeCallerRegistration | revoke_caller_registration |
+
+등록 본문에는 `deviceBindingId`와 `sharedNumber`만 넣습니다. 응답의 등록 ID는 계정·앱·사용자별로 저장하고
+다른 사용자의 ID로 조회하거나 변경할 수 없도록 고객사 서버에서도 소유자를 확인합니다.
+
+```javascript
+const owner = { appId, externalUserId };
+const registration = await client.verify.createCallerRegistration({
+  ...owner, deviceBindingId, sharedNumber,
+});
+const current = await client.verify.getCallerRegistration(registration.registrationId, owner);
+```
+
+```python
+owner = dict(app_id=app_id, external_user_id=external_user_id)
+registration = client.verify.create_caller_registration(
+    **owner, device_binding_id=device_binding_id, shared_number=shared_number
+)
+current = client.verify.get_caller_registration(registration.registration_id, **owner)
+```
+
+- `active`는 등록이 유효하다는 의미입니다. 통화마다 사용자가 한국AI통신 승인 앱에서 전체 수신번호와 마스킹된 발신번호를 확인하고 생체인증해야 합니다.
+- `stopped`는 서비스 정지, `suspended`는 사용자 등록 중지입니다. 다른 경로로 자동 발신하지 마세요.
+- `expired` 또는 `revoked`이면 기존 등록을 재사용하지 않습니다. 재등록은 새 번호 인증부터 진행합니다.
+- 변경 요청이 시간 초과되면 자동 재시도하지 않습니다. 저장한 등록 ID가 있으면 상태를 다시 조회하고, ID가 없으면 관리자에게 등록 결과 확인을 요청합니다.
+- 같은 070을 여러 사용자가 공유할 수 있습니다. 한 사용자 등록을 해제해도 공용 070 회선 자체는 반납되지 않습니다.
+
+### 기본형 요금
+
+출시 시 사용 승인을 받은 계정의 기존 070 요금제에 010 표시 기능을 포함합니다.
+기존 070 회선료와 통화료가 적용되며, 010 표시 월 이용료나 등록 사용자당 추가 요금은 없습니다.
+동일한 통화의 앱 연결과 상대방 연결을 각각 발신 통화로 청구하지 않습니다.
+Verify 등록·재검증 성공 건수는 통계에만 포함됩니다. 인증 문자를 보내는 사용자의 이동통신사 문자 요금은 발생할 수 있습니다.
