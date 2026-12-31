@@ -67,6 +67,14 @@
       "description": "본인인증(코드 방식). 인증 한 건을 만들고 코드를 대조합니다 — `생성 → 대조 → 결과` 하나로 끝나며, 코드 생성·만료·시도 제한·한도는 우리가 관리합니다.\n\n**v2 경로입니다.** 계정 ID 가 경로에 없고 API 키가 계정을 정하며, 요청·응답 필드는 모두 camelCase 입니다. 인증 방식(`Authorization: Bearer`)과 에러 모양 (`{ error, code }`)은 v1 과 같습니다.\n\n⚠️ 코드는 어떤 응답에도 실리지 않습니다. 사용자에게 가는 경로는 문자 본문 하나뿐이고 저장도 해시로만 합니다."
     },
     {
+      "name": "Faxes",
+      "description": "팩스 받기와 보내기. 번호 설정에서 `faxEnabled` 를 켜면 전화와 팩스를 같은 번호로 받습니다. PDF 를 올려 팩스로 보낼 수도 있습니다. 결과는 조회 API 와 `fax.received`·`fax.sent`·`fax.failed` 웹훅으로 확인합니다. 받는 요금은 없고, 보내기는 상대가 받은 장마다 38원(부가세 포함)입니다."
+    },
+    {
+      "name": "VoicePasses",
+      "description": "통화 이용권. 한국AI통신 앱에서 070 번호와 통화 시간을 쓸 수 있는 코드를 사서 고객에게 나눠 줍니다. 구매, 코드 받기, 등록 여부 확인, 등록 전 코드 취소를 할 수 있고, 등록되면 `voice_pass_code.redeemed` 웹훅으로 알립니다."
+    },
+    {
       "name": "Webhooks",
       "description": "이벤트 기반 Webhook 관리"
     },
@@ -80,7 +88,7 @@
     },
     {
       "name": "PartnerPlans",
-      "description": "관리번호 요금제. 파트너가 정한 요금제로 최종이용자가 한국AI통신에 직접 선불 충전해 씁니다. 한국AI통신이 켠 계정만 만들고 바꿀 수 있습니다."
+      "description": "관리번호 요금제. 한국AI통신이 정한 요금제로 최종이용자가 한국AI통신에 직접 선불 충전해 씁니다. 한국AI통신이 켠 계정만 발급 링크에 붙일 수 있습니다."
     },
     {
       "name": "Dictionaries",
@@ -168,7 +176,7 @@
       "get": {
         "operationId": "listPlans",
         "summary": "구독 요금제 목록",
-        "description": "이 계정이 구독할 수 있는 요금제와 월 요금(부가세 포함), 포함 한도를 돌려줍니다. 한도의 `null` 은 무제한입니다.",
+        "description": "이 계정이 구독할 수 있는 요금제와 월 요금(부가세 포함), 포함 한도를 돌려줍니다. 한도의 `null` 은 무제한입니다.\n\n월 요금과 한도는 이 계정에 적용되는 할인을 반영한 값입니다. 구독 중이면 다음 갱신에 적용할 조건이고,\n구독이 없으면 지금 새로 구독할 때의 조건입니다. 이번에 결제할 금액은 구독 미리보기로 확인하세요.\n",
         "tags": [
           "Billing"
         ],
@@ -397,7 +405,7 @@
             }
           },
           "403": {
-            "description": "키 권한 없음(`api_key_scope_denied`)",
+            "description": "키 권한 없음(`api_key_scope_denied`), 결제가 제한된 계정(`account_restricted`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -548,7 +556,7 @@
             }
           },
           "403": {
-            "description": "키 권한 없음(`api_key_scope_denied`)",
+            "description": "키 권한 없음(`api_key_scope_denied`), 결제가 제한된 계정(`account_restricted`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -783,7 +791,7 @@
             }
           },
           "403": {
-            "description": "키 권한 없음(`api_key_scope_denied`)",
+            "description": "키 권한 없음(`api_key_scope_denied`), 결제가 제한된 계정(`account_restricted`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1400,7 +1408,7 @@
             }
           },
           "403": {
-            "description": "키 권한 없음(`api_key_scope_denied`)",
+            "description": "키 권한 없음(`api_key_scope_denied`), 결제가 제한된 계정(`account_restricted`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1524,7 +1532,7 @@
             }
           },
           "403": {
-            "description": "키 권한 없음(`api_key_scope_denied`)",
+            "description": "키 권한 없음(`api_key_scope_denied`), 결제가 제한된 계정(`account_restricted`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2349,6 +2357,10 @@
                       "format": "uri",
                       "description": "요금제로 개통한 뒤 최종이용자가 충전하는 주소"
                     },
+                    "delegationRequired": {
+                      "type": "boolean",
+                      "description": "true면 최종이용자가 아직 관리를 위임하지 않은 번호가 있습니다. 그 번호는 가운데를 가려 보냅니다."
+                    },
                     "assignedNumber": {
                       "type": "string",
                       "nullable": true
@@ -2697,6 +2709,10 @@
                   "properties": {
                     "identityVerificationId": {
                       "type": "string"
+                    },
+                    "clientSecret": {
+                      "type": "string",
+                      "description": "개통 직후 관리 위임에 쓰는 이 기기의 비밀값"
                     }
                   }
                 }
@@ -3056,7 +3072,13 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": false
+                "additionalProperties": false,
+                "properties": {
+                  "clientSecret": {
+                    "type": "string",
+                    "description": "본인인증을 시작할 때 받은 이 기기의 비밀값. 요금제가 적용된 링크에서 없거나 다르면 번호 일부를 가려서 돌려줍니다."
+                  }
+                }
               }
             }
           }
@@ -3080,6 +3102,10 @@
                       "type": "string",
                       "format": "uri",
                       "description": "최종이용자가 충전하는 주소. 요금제가 적용된 링크에서만 제공합니다."
+                    },
+                    "delegationRequired": {
+                      "type": "boolean",
+                      "description": "true면 최종이용자가 관리를 위임해야 파트너 계정에 번호가 연결됩니다. 요금제가 적용된 링크에서만 제공합니다."
                     },
                     "assignedNumbers": {
                       "description": "발급된 번호 전체(발급 순서). 수량 링크는 여러 개입니다.",
@@ -3114,6 +3140,94 @@
           },
           "422": {
             "description": "필수 동의 누락"
+          }
+        }
+      }
+    },
+    "/v1/assignment-sessions/{token}/delegation": {
+      "post": {
+        "operationId": "agreeAssignmentDelegation",
+        "summary": "관리 위임",
+        "description": "개통한 최종이용자가 번호 관리를 파트너에게 위임합니다. 요금제로 개통한 번호는 위임해야 파트너 계정에 연결됩니다. 본인인증을 시작한 기기에서만 되고, 개통 뒤 24시간이 지나면 충전 화면에서 위임합니다.",
+        "tags": [
+          "AssignmentSessions"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AssignmentSessionToken"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "clientSecret"
+                ],
+                "properties": {
+                  "clientSecret": {
+                    "type": "string",
+                    "description": "본인인증을 시작할 때 받은 이 기기의 비밀값"
+                  }
+                }
+              },
+              "example": {
+                "clientSecret": "browser-session-secret"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "위임을 기록하고 번호를 연결함",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "이 기기에서 본인인증하지 않았거나 시간이 지남(NOT_VERIFIED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "링크(LINK_INVALID) 또는 위임할 번호(LINE_NOT_FOUND)를 찾을 수 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "아직 개통하지 않았거나(STEP_VIOLATION) 파트너에게 연결할 수 없음(PARTNER_UNAVAILABLE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -5774,7 +5888,7 @@
             }
           },
           "422": {
-            "description": "통화 분 할당량 초과, 발신 미지원 플랜, AMD 애드온 비활성, 또는 수신거부 명단에 등록된 번호 (`recipient_blocked`). 수신거부로 막힌 경우 통화기록에 `hangup_cause=recipient_blocked` 로 남아 나중에 몇 건이 걸러졌는지 확인할 수 있습니다. From 이 050 안심번호이면 `safety_number_outbound_unsupported` 입니다(050 안심번호로는 전화를 걸 수 없습니다). From 이 080 수신자부담 번호이면 `toll_free_outbound_unsupported` 입니다(080 은 받기 전용입니다). From 이 해외 번호(+1)이면 미국·캐나다 번호에만 걸 수 있고, 그 밖의 번호는 `intl_number_destination_unsupported` 입니다.",
+            "description": "통화 분 할당량 초과, 발신 미지원 플랜, AMD 애드온 비활성, 또는 수신거부 명단에 등록된 번호 (`recipient_blocked`). 수신거부로 막힌 경우 통화기록에 `hangup_cause=recipient_blocked` 로 남아 나중에 몇 건이 걸러졌는지 확인할 수 있습니다. From 이 050 안심번호이면 `safety_number_outbound_unsupported` 입니다(050 안심번호로는 전화를 걸 수 없습니다). From 이 080 수신자부담 번호이면 `toll_free_outbound_unsupported` 입니다(080 은 받기 전용입니다). From 이 해외 번호(+1)이면 미국·캐나다 번호에만 걸 수 있고, 그 밖의 번호는 `intl_number_destination_unsupported` 입니다. From 이 영국 번호(+44)이면 `intl_number_outbound_unsupported` 입니다(받기 전용입니다).",
             "content": {
               "application/json": {
                 "schema": {
@@ -6110,6 +6224,16 @@
           },
           "403": {
             "description": "접근 권한 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "조회할 통화가 많아 시간 안에 끝내지 못함(`code: query_timeout`). `since`·`until` 로 기간을 좁혀 다시 요청하세요.\n",
             "content": {
               "application/json": {
                 "schema": {
@@ -10161,7 +10285,7 @@
         "operationId": "registerNumber",
         "summary": "전화번호 발급",
         "x-docs-updated": "2026-12-23",
-        "description": "한국 070 번호나 해외 번호 1개를 발급합니다. 발급한 번호는 바로 수신과 발신에 쓸 수 있습니다.\n번호는 자동으로 배정되고, 원하는 번호가 있으면 [발급 가능한 070 번호 조회](https://koreaaitel.com/docs/api/numbers/listAvailableNumbers)로 고른 뒤 `number` 로 보냅니다.\n요금제에 포함된 번호 개수를 넘으면 `422`를 반환합니다.\n\n`sip.uri` 를 함께 보내면 요청 한 번으로 SIP 엔드포인트·라우트를 만들고 번호를 그 엔드포인트에 연결합니다.\n같은 주소(`uri`·`transport`·`mediaCrypto`)의 활성 엔드포인트가 계정에 있으면 새로 만들지 않고 그 엔드포인트에 연결합니다.\n응답의 `routingType` 은 `sip`, `sipEndpointId` 는 연결한 엔드포인트입니다. 엔드포인트·라우트 검증에 실패하면 번호도 발급되지 않습니다.\n이미 만든 AI 음성 에이전트가 `wss://` 주소로 열려 있으면 `streamUrl` 만 보내면 됩니다. 응답의 `routingType` 은 `stream` 이고,\n이 번호로 걸려 온 전화는 웹훅·VoiceML 없이 그 WebSocket 에 바로 연결되어 통화 오디오를 실시간 양방향(G.711 μ-law)으로 주고받습니다.\n`streamAuthToken` 을 함께 보내면 연결 요청에 `Authorization: Bearer <토큰>` 이 실립니다. 형식은 [Stream](https://koreaaitel.com/docs/build/stream)에 있습니다.\n통화마다 주소·파라미터를 바꾸려면 `webhookUrl` 로 받고 웹훅 응답의 VoiceML `<Connect><Stream>` 을 씁니다.\n`country` 를 `US`·`CA` 로 보내면 미국·캐나다 번호를 받습니다. 번호료와 통화료가 요금제와 별도로 청구되며, 요금은 [발급 가능한 번호 조회](https://koreaaitel.com/docs/api/numbers/listAvailableNumbers)의 `pricing` 에 있습니다.\n해외 번호는 `country` 와 `number` 만 받습니다. 받는 곳은 발급한 뒤 [번호 수정](https://koreaaitel.com/docs/api/numbers/updateNumber)으로 정합니다. `202` 가 오면 구매 결과를 확인하는 중이니 다시 요청하지 말고 몇 분 뒤 번호 목록을 확인하세요.\n한국AI통신(koreaaitel.com, 운영사 팀러너스 주식회사) API입니다.\n\n보유한 02·대표번호를 070 발신 통화에 표시하려면 [통화 발신번호 표기](https://koreaaitel.com/docs/presentation-numbers)에서 등록하세요.\n심사를 통과한 표시 번호는 [번호 수정](https://koreaaitel.com/docs/api/numbers/updateNumber)의 `presentationNumberId`로 발급받은 070에 연결할 수 있습니다.",
+        "description": "한국 070 번호나 해외 번호 1개를 발급합니다. 발급한 번호는 바로 수신과 발신에 쓸 수 있습니다.\n번호는 자동으로 배정되고, 원하는 번호가 있으면 [발급 가능한 070 번호 조회](https://koreaaitel.com/docs/api/numbers/listAvailableNumbers)로 고른 뒤 `number` 로 보냅니다.\n요금제에 포함된 번호 개수를 넘으면 `422`를 반환합니다.\n\n`sip.uri` 를 함께 보내면 요청 한 번으로 SIP 엔드포인트·라우트를 만들고 번호를 그 엔드포인트에 연결합니다.\n같은 주소(`uri`·`transport`·`mediaCrypto`)의 활성 엔드포인트가 계정에 있으면 새로 만들지 않고 그 엔드포인트에 연결합니다.\n응답의 `routingType` 은 `sip`, `sipEndpointId` 는 연결한 엔드포인트입니다. 엔드포인트·라우트 검증에 실패하면 번호도 발급되지 않습니다.\n이미 만든 AI 음성 에이전트가 `wss://` 주소로 열려 있으면 `streamUrl` 만 보내면 됩니다. 응답의 `routingType` 은 `stream` 이고,\n이 번호로 걸려 온 전화는 웹훅·VoiceML 없이 그 WebSocket 에 바로 연결되어 통화 오디오를 실시간 양방향(G.711 μ-law)으로 주고받습니다.\n`streamAuthToken` 을 함께 보내면 연결 요청에 `Authorization: Bearer <토큰>` 이 실립니다. 형식은 [Stream](https://koreaaitel.com/docs/build/stream)에 있습니다.\n통화마다 주소·파라미터를 바꾸려면 `webhookUrl` 로 받고 웹훅 응답의 VoiceML `<Connect><Stream>` 을 씁니다.\n`country` 를 `US`·`CA`·`PR`·`GB` 로 보내면 미국·캐나다·푸에르토리코 번호나 영국 휴대폰 번호를 받습니다. 영국 번호로는 전화를 걸 수 없습니다. 수신자부담 번호는 조회 결과에서 고른 `number` 를 함께 보냅니다. 번호료와 통화료가 요금제와 별도로 청구되며, 요금은 [발급 가능한 번호 조회](https://koreaaitel.com/docs/api/numbers/listAvailableNumbers)의 `pricing` 에 있습니다.\n해외 번호는 `country` 와 `number` 만 받습니다. 받는 곳은 발급한 뒤 [번호 수정](https://koreaaitel.com/docs/api/numbers/updateNumber)으로 정합니다. `202` 가 오면 구매 결과를 확인하는 중이니 다시 요청하지 말고 몇 분 뒤 번호 목록을 확인하세요.\n한국AI통신(koreaaitel.com, 운영사 팀러너스 주식회사) API입니다.\n\n보유한 02·대표번호를 070 발신 통화에 표시하려면 [통화 발신번호 표기](https://koreaaitel.com/docs/presentation-numbers)에서 등록하세요.\n심사를 통과한 표시 번호는 [번호 수정](https://koreaaitel.com/docs/api/numbers/updateNumber)의 `presentationNumberId`로 발급받은 070에 연결할 수 있습니다.",
         "tags": [
           "Numbers"
         ],
@@ -10188,7 +10312,9 @@
                     "enum": [
                       "KR",
                       "US",
-                      "CA"
+                      "CA",
+                      "PR",
+                      "GB"
                     ],
                     "default": "KR",
                     "description": "번호의 나라 (선택, 기본 `KR` = 070 번호)"
@@ -10364,6 +10490,7 @@
                       "friendlyName": null,
                       "rejectCallerIdRestricted": false,
                       "recordingEnabled": true,
+                      "faxEnabled": false,
                       "presentationNumberId": null,
                       "ringback": {
                         "signatureAudioId": null,
@@ -10403,6 +10530,7 @@
                       "friendlyName": null,
                       "rejectCallerIdRestricted": false,
                       "recordingEnabled": true,
+                      "faxEnabled": false,
                       "presentationNumberId": null,
                       "ringback": {
                         "signatureAudioId": null,
@@ -10585,8 +10713,8 @@
       "get": {
         "operationId": "listAvailableNumbers",
         "summary": "발급 가능한 번호 조회",
-        "x-docs-updated": "2026-12-23",
-        "description": "이 계정이 지금 골라서 발급할 수 있는 070 번호 후보를 최대 20개 돌려줍니다. 고른 번호는 [전화번호 발급](https://koreaaitel.com/docs/api/numbers/registerNumber)의 `number` 로 보내면 그 번호로 발급됩니다.\n`contains` 로 뒷자리나 부분 숫자를 찾을 수 있습니다. 순서는 가장 오래 쉰 번호부터입니다.\n\n후보는 최근 30일 안에 다른 계정이 반납한 번호를 빼고 돌려줍니다(이 계정이 쓰던 번호는 기간과 무관하게 포함). 조회한 번호를 따로 잡아 두지는 않으므로, 발급 전에 다른 계정이 가져가면 발급이 `409 NUMBER_UNAVAILABLE` 로 끝납니다. 그때는 다시 조회하세요.\n최근 30일 동안 번호를 3개 바꾼(반납하고 새로 받은) 계정에는 전에 쓰던 번호만 돌려줍니다.\n\n`country` 를 `US`(미국)·`CA`(캐나다)로 주면 그 나라의 번호를 찾습니다. `region` 으로 주·도를 좁힐 수 있고, 응답의 `locality`·`region` 은 번호의 지역입니다.\n응답의 `pricing` 은 그 나라 번호의 요금(원)이며 환율에 따라 달라집니다. 통화료는 통화마다 1분 단위로 올려 계산합니다.\n한국AI통신(koreaaitel.com, 운영사 팀러너스 주식회사) API입니다.",
+        "x-docs-updated": "2026-12-28",
+        "description": "이 계정이 지금 골라서 발급할 수 있는 070 번호 후보를 최대 20개 돌려줍니다. 고른 번호는 [전화번호 발급](https://koreaaitel.com/docs/api/numbers/registerNumber)의 `number` 로 보내면 그 번호로 발급됩니다.\n`contains` 로 뒷자리나 부분 숫자를 찾을 수 있습니다. 순서는 가장 오래 쉰 번호부터입니다.\n\n후보는 최근 30일 안에 다른 계정이 반납한 번호를 빼고 돌려줍니다(이 계정이 쓰던 번호는 기간과 무관하게 포함). 조회한 번호를 따로 잡아 두지는 않으므로, 발급 전에 다른 계정이 가져가면 발급이 `409 NUMBER_UNAVAILABLE` 로 끝납니다. 그때는 다시 조회하세요.\n최근 30일 동안 번호를 3개 바꾼(반납하고 새로 받은) 계정에는 전에 쓰던 번호만 돌려줍니다.\n\n`country` 를 `US`(미국)·`CA`(캐나다)·`PR`(푸에르토리코)·`GB`(영국)로 주면 그 나라의 번호를 찾습니다. `region` 으로 주·도를 좁힐 수 있고, 응답의 `locality`·`region` 은 번호의 지역입니다.\n미국은 `type=toll_free` 로 수신자부담 번호(800·888 등)를 찾습니다. 거는 사람은 무료이고 받는 쪽이 분당 요금을 냅니다.\n영국은 휴대폰 번호(+447)를 찾습니다. 전화를 받기만 하고 걸 수 없어 `pricing.outboundZones` 가 비어 있습니다.\n응답의 `pricing` 은 그 나라와 종류의 번호 요금(원)이며 환율에 따라 달라집니다. 통화료는 통화마다 1분 단위로 올려 계산합니다.\n한국AI통신(koreaaitel.com, 운영사 팀러너스 주식회사) API입니다.",
         "tags": [
           "Numbers"
         ],
@@ -10610,12 +10738,29 @@
               "enum": [
                 "KR",
                 "US",
-                "CA"
+                "CA",
+                "PR",
+                "GB"
               ],
               "default": "KR"
             },
             "description": "번호의 나라. `KR` 은 070 번호입니다.",
             "example": "KR"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "local",
+                "toll_free",
+                "mobile"
+              ]
+            },
+            "description": "해외 번호 종류 (선택, 해외 번호를 찾을 때만, 비우면 `GB` 는 `mobile`, 나머지는 `local`). `local` 은 지역번호, `toll_free` 는 수신자부담 번호이며 `US` 에서만, `mobile` 은 휴대폰 번호이며 `GB` 에서만 찾을 수 있습니다.",
+            "example": "local"
           },
           {
             "name": "region",
@@ -10625,7 +10770,7 @@
               "type": "string",
               "pattern": "^[A-Z]{2}$"
             },
-            "description": "주·도 두 글자 코드 (선택, `country` 가 `US`·`CA` 일 때만). 예 `CA` 는 캘리포니아, `ON` 은 온타리오입니다.",
+            "description": "주·도 두 글자 코드 (선택, `country` 가 `US`·`CA` 이고 지역번호를 찾을 때만). 예 `CA` 는 캘리포니아, `ON` 은 온타리오입니다.",
             "example": "CA"
           },
           {
@@ -10691,7 +10836,7 @@
                     },
                     "pricing": {
                       "type": "object",
-                      "description": "해외 번호의 요금(원). `country` 가 `US`·`CA` 일 때만 있습니다. 환율에 따라 달라집니다.",
+                      "description": "해외 번호의 요금(원). 해외 번호를 찾을 때만 있습니다. 환율에 따라 달라집니다.",
                       "required": [
                         "monthlyKrw",
                         "inboundKrwPerMinute",
@@ -10752,7 +10897,7 @@
             }
           },
           "400": {
-            "description": "country·region·contains·limit 형식 오류",
+            "description": "country·type·region·contains·limit 형식 오류",
             "content": {
               "application/json": {
                 "schema": {
@@ -11497,6 +11642,11 @@
                     "example": true,
                     "description": "true 면 이 번호로 걸려 오는 번호 표시제한 수신 통화를 받지 않고 거절합니다. 거절된 통화는 통화 기록에 `status=rejected`, `hangupCause=caller_id_restricted_rejected` 로 남습니다. routingType 과 무관하게 적용되며 미포함 시 변경 없음. 통신사가 표시제한 여부를 보내지 않는 경로에서는 거절되지 않을 수 있습니다. 특정 번호의 수신 통화를 막으려면 수신 통화 차단(`POST /v1/accounts/{accountId}/blocked-callers`)을 사용하세요."
                   },
+                  "faxEnabled": {
+                    "type": "boolean",
+                    "example": true,
+                    "description": "true 면 이 번호로 전화와 팩스를 함께 받습니다. 전화를 받은 뒤 1분 안에 팩스 신호음이 들리면 통화를 끝내고 팩스로 받습니다. routingType 이 `webhook`·`agent`·`callflow`·`stream` 일 때 070·지역번호·대표번호에 적용되며 미포함 시 변경 없음. 받은 팩스는 `GET /v2/faxes` 로 조회하고, 수신 요금은 없습니다."
+                  },
                   "recordingEnabled": {
                     "type": "boolean",
                     "example": false,
@@ -11548,7 +11698,7 @@
             }
           },
           "400": {
-            "description": "잘못된 요청 — 수정할 필드 없음 / webhookMethod 부적합 / voiceFallbackMethod 부적합(invalid_voice_fallback_method) / webhookUrl 없이 voiceFallbackUrl 만 남음(voice_fallback_requires_webhook_url) / routingType 부적합 / routingType=sip 인데 sipEndpointId 없음 / 엔드포인트 소유권 없음 / routingType=softphone 인데 sipCredentialId 없음 / credential 소유권 없음 / 별칭이 50자 초과이거나 제어문자 포함 / rejectCallerIdRestricted 가 불리언이 아님 / recordingEnabled 가 불리언이 아님 / transferCallerId 가 from-transferee·from-transferor 가 아님 / forwardCallerId 가 from-caller·from-forwarder 가 아님 / forwardRingTimeout 이 10~60 정수가 아님 / 전환 대상이 다른 계정 번호·060·해외 번호이거나 외부 번호 전환이 열리지 않은 계정의 계정 밖 번호 / ringback 의 음원 id 형식이나 minSeconds 범위가 맞지 않음(VALIDATION, INVALID_ENDPOINT, INVALID_CREDENTIAL, invalid_friendly_name)",
+            "description": "잘못된 요청 — 수정할 필드 없음 / webhookMethod 부적합 / voiceFallbackMethod 부적합(invalid_voice_fallback_method) / webhookUrl 없이 voiceFallbackUrl 만 남음(voice_fallback_requires_webhook_url) / routingType 부적합 / routingType=sip 인데 sipEndpointId 없음 / 엔드포인트 소유권 없음 / routingType=softphone 인데 sipCredentialId 없음 / credential 소유권 없음 / 별칭이 50자 초과이거나 제어문자 포함 / rejectCallerIdRestricted 가 불리언이 아님 / recordingEnabled 가 불리언이 아님 / faxEnabled 가 불리언이 아님 / transferCallerId 가 from-transferee·from-transferor 가 아님 / forwardCallerId 가 from-caller·from-forwarder 가 아님 / forwardRingTimeout 이 10~60 정수가 아님 / 전환 대상이 다른 계정 번호·060·해외 번호이거나 외부 번호 전환이 열리지 않은 계정의 계정 밖 번호 / ringback 의 음원 id 형식이나 minSeconds 범위가 맞지 않음(VALIDATION, INVALID_ENDPOINT, INVALID_CREDENTIAL, invalid_friendly_name)",
             "content": {
               "application/json": {
                 "schema": {
@@ -11860,6 +12010,7 @@
                       "friendlyName": null,
                       "rejectCallerIdRestricted": false,
                       "recordingEnabled": true,
+                      "faxEnabled": false,
                       "presentationNumberId": null,
                       "ringback": {
                         "signatureAudioId": null,
@@ -13013,6 +13164,11 @@
                     "description": "발신 번호 (\"문자 발신번호\"에 등록해 승인된 번호). 승인되지 않은 번호는 `400 from_not_registered` 입니다. 게이트웨이(SIM) 회선 번호를 발신번호로 쓰면 SMS·장문만 보낼 수 있습니다 — 제목(Subject)은 `400 subject_not_supported_for_sender`, 이미지(MMS)는 `400 mms_not_supported_for_sender`, 본문이 UTF-8 1,000byte(한글 약 330자)를 넘으면 `400 body_too_long_for_sender` 입니다. 회선의 문자 발송이 꺼져 있으면 `422 sender_sms_unavailable` 입니다. 결과는 통신사 접수 시점에 `sent` 가 되며, 상대 단말 도착은 확인되지 않습니다.",
                     "example": "07052358010"
                   },
+                  "ManagedNumber": {
+                    "type": "string",
+                    "description": "어느 최종이용자의 발송인지 나타내는 070 관리번호입니다. 넣으면 `From` 이 그 관리번호와 같은 명의인지 확인하고,\n다르면 `422 managed_number_mismatch` 로 보내지 않습니다. 이 계정의 관리번호가 아니면 `404 managed_number_not_found` 입니다.\n관리번호 여러 개를 운영하면 다른 이용자의 번호로 잘못 보내지 않도록 항상 넣으십시오.",
+                    "example": "07012345678"
+                  },
                   "Body": {
                     "type": "string",
                     "description": "메시지 본문. 문자에는 필수입니다.\n\n**알림톡·브랜드 메시지에는 넣을 수 없습니다**(`400 kakao_body_not_allowed`) —\n본문은 템플릿이 정합니다. 대신 `Kakao.Variables`·`Brand.Variables` 를\n채우십시오. 응답의 `body` 에는 변수를 치환한 결과가 담깁니다.",
@@ -13778,6 +13934,9 @@
                         "summary.failed",
                         "recording.completed",
                         "recording.failed",
+                        "fax.received",
+                        "fax.sent",
+                        "fax.failed",
                         "agent.disconnected",
                         "agent.connected",
                         "callflow.ended",
@@ -13791,6 +13950,7 @@
                         "assignment.balance_low",
                         "assignment.balance_empty",
                         "assignment.fee_unpaid",
+                        "assignment.delegation_revoked",
                         "email.delivered",
                         "email.bounced",
                         "email.complained",
@@ -13812,7 +13972,8 @@
                         "subscription.renewed",
                         "subscription.payment_failed",
                         "subscription.suspended",
-                        "subscription.ended"
+                        "subscription.ended",
+                        "voice_pass_code.redeemed"
                       ]
                     },
                     "description": "구독할 이벤트 목록",
@@ -14036,6 +14197,9 @@
                         "summary.failed",
                         "recording.completed",
                         "recording.failed",
+                        "fax.received",
+                        "fax.sent",
+                        "fax.failed",
                         "agent.disconnected",
                         "agent.connected",
                         "callflow.ended",
@@ -14049,6 +14213,7 @@
                         "assignment.balance_low",
                         "assignment.balance_empty",
                         "assignment.fee_unpaid",
+                        "assignment.delegation_revoked",
                         "email.delivered",
                         "email.bounced",
                         "email.complained",
@@ -14070,7 +14235,8 @@
                         "subscription.renewed",
                         "subscription.payment_failed",
                         "subscription.suspended",
-                        "subscription.ended"
+                        "subscription.ended",
+                        "voice_pass_code.redeemed"
                       ]
                     }
                   },
@@ -14996,6 +15162,10 @@
                     "activeLines": {
                       "type": "integer"
                     },
+                    "delegationPending": {
+                      "type": "boolean",
+                      "description": "true 면 아직 관리를 위임하지 않아 쓸 수 없는 번호가 있습니다."
+                    },
                     "planConsentRequired": {
                       "type": "boolean",
                       "description": "true 면 충전하기 전에 명의자가 본인인증하고 요금에 동의해야 합니다."
@@ -15095,6 +15265,10 @@
                   "saveCard": {
                     "type": "boolean",
                     "description": "결제한 카드를 저장해 다음부터 창 없이 결제합니다. 본인인증한 기기만."
+                  },
+                  "cardConsentVersion": {
+                    "type": "string",
+                    "description": "카드 주인이 자동 충전의 반복 결제에 동의했으면 화면에 보여 준 동의 문구의 판. saveCard 와 함께 보냅니다. 없으면 저장한 카드로 자동 충전을 켤 수 없습니다."
                   },
                   "clientSecret": {
                     "type": "string",
@@ -15399,7 +15573,7 @@
             }
           },
           "409": {
-            "description": "저장한 카드 없음(NO_CARD) 또는 요금 동의 필요(PLAN_CONSENT_REQUIRED)",
+            "description": "저장한 카드 없음(NO_CARD) 또는 요금 동의 필요(PLAN_CONSENT_REQUIRED) 또는 결제 확인 중(PAYMENT_PENDING·TOPUP_IN_PROGRESS·AUTO_TOPUP_IN_PROGRESS)",
             "content": {
               "application/json": {
                 "schema": {
@@ -15426,7 +15600,7 @@
       "post": {
         "operationId": "removeTopupSavedCard",
         "summary": "저장한 카드 지우기",
-        "description": "지갑에 저장한 카드를 지웁니다. 토스 빌링키도 함께 지웁니다. 본인인증한 기기만 됩니다.",
+        "description": "지갑에 저장한 카드를 지웁니다. 토스 빌링키도 함께 지우고, 켜 둔 자동 충전도 끕니다. 본인인증한 기기만 됩니다.",
         "tags": [
           "TopupSessions"
         ],
@@ -15456,6 +15630,210 @@
         "responses": {
           "204": {
             "description": "지움(저장한 카드가 없어도 204)"
+          },
+          "401": {
+            "description": "본인인증 필요(NOT_VERIFIED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "링크를 찾을 수 없음(INVALID_TOKEN)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/topup-sessions/{token}/auto-topup": {
+      "parameters": [
+        {
+          "name": "token",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "충전 링크 토큰(파트너가 최종이용자에게 건넨 주소의 마지막 부분)"
+        }
+      ],
+      "post": {
+        "operationId": "setTopupAutoCharge",
+        "summary": "자동 충전 켜기·바꾸기",
+        "description": "잔액이 기준보다 적어지면 저장한 카드로 정한 금액을 결제하도록 켭니다. 본인인증한 명의자만 됩니다. 조건을 바꿀 때도 다시 동의해야 합니다. 이 요청으로 바로 결제하지 않습니다. 지금 잔액이 기준보다 적으면, 직접 충전해 기준 이상이 된 다음 하락부터 결제합니다.",
+        "tags": [
+          "TopupSessions"
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "thresholdKrw",
+                  "amountKrw",
+                  "paymentMethodId",
+                  "termsVersion",
+                  "agreed",
+                  "clientSecret"
+                ],
+                "properties": {
+                  "thresholdKrw": {
+                    "type": "integer",
+                    "minimum": 10000,
+                    "maximum": 1000000,
+                    "multipleOf": 10000,
+                    "description": "기준 잔액. 잔액이 이 금액보다 적어지면 결제합니다. 같으면 결제하지 않습니다."
+                  },
+                  "amountKrw": {
+                    "type": "integer",
+                    "minimum": 10000,
+                    "maximum": 1000000,
+                    "multipleOf": 10000,
+                    "description": "한 번에 결제하는 금액"
+                  },
+                  "paymentMethodId": {
+                    "type": "string",
+                    "description": "화면에서 확인한 카드. 지갑 조회의 autoTopup.paymentMethodId 입니다."
+                  },
+                  "termsVersion": {
+                    "type": "string",
+                    "description": "화면에 보여 준 동의 내용의 판"
+                  },
+                  "agreed": {
+                    "type": "boolean",
+                    "description": "되풀이해 결제하는 데 동의했으면 true"
+                  },
+                  "clientSecret": {
+                    "type": "string",
+                    "description": "본인인증을 시작할 때 받은 이 기기의 비밀값"
+                  }
+                }
+              },
+              "example": {
+                "thresholdKrw": 30000,
+                "amountKrw": 50000,
+                "paymentMethodId": "cmjx0card0001",
+                "termsVersion": "2026-12-31",
+                "agreed": true,
+                "clientSecret": "browser-session-secret"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "저장함"
+          },
+          "400": {
+            "description": "금액이 맞지 않음(INVALID_THRESHOLD·INVALID_AMOUNT) 또는 동의 없음(VALIDATION)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "본인인증 필요(NOT_VERIFIED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "지금은 켤 수 없음(AUTO_TOPUP_CLOSED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "링크를 찾을 수 없음(INVALID_TOKEN)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "저장한 카드가 바뀜(CARD_CHANGED), 카드 주인의 동의가 없음(CARD_CONSENT_REQUIRED), 쓰는 번호 없음(NO_LINES), 동의 내용이 바뀜(TERMS_CHANGED), 요금 동의 필요(PLAN_CONSENT_REQUIRED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/topup-sessions/{token}/auto-topup/actions/disable": {
+      "parameters": [
+        {
+          "name": "token",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "충전 링크 토큰(파트너가 최종이용자에게 건넨 주소의 마지막 부분)"
+        }
+      ],
+      "post": {
+        "operationId": "disableTopupAutoCharge",
+        "summary": "자동 충전 끄기",
+        "description": "자동 충전을 끕니다. 이미 보낸 결제는 멈추지 않습니다. 저장한 카드는 그대로 둡니다. 본인인증한 기기만 됩니다.",
+        "tags": [
+          "TopupSessions"
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "clientSecret"
+                ],
+                "properties": {
+                  "clientSecret": {
+                    "type": "string",
+                    "description": "본인인증을 시작할 때 받은 이 기기의 비밀값"
+                  }
+                }
+              },
+              "example": {
+                "clientSecret": "browser-session-secret"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "꺼짐(이미 꺼져 있어도 204)"
           },
           "401": {
             "description": "본인인증 필요(NOT_VERIFIED)",
@@ -15796,7 +16174,79 @@
                               null
                             ],
                             "description": "unpaid 면 이번 달 기본료를 못 내 발신·문자가 멈춰 있습니다."
+                          },
+                          "delegation": {
+                            "type": "string",
+                            "enum": [
+                              "pending",
+                              "active",
+                              "revoked"
+                            ],
+                            "description": "관리 위임 상태. active 가 아니면 이 번호로 전화와 문자를 쓸 수 없고 기본료도 빠지지 않습니다. 위임을 받지 않는 회선에는 없습니다."
                           }
+                        }
+                      }
+                    },
+                    "autoTopup": {
+                      "type": "object",
+                      "nullable": true,
+                      "description": "자동 충전 설정. 아직 열리지 않았고 켜 둔 적도 없으면 null 입니다.",
+                      "properties": {
+                        "open": {
+                          "type": "boolean",
+                          "description": "false 면 새로 켜거나 바꿀 수 없고 새 결제도 하지 않습니다. 끄기는 됩니다."
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "thresholdKrw": {
+                          "type": "integer",
+                          "nullable": true,
+                          "description": "기준 잔액. 켠 적이 없으면 null."
+                        },
+                        "amountKrw": {
+                          "type": "integer",
+                          "nullable": true,
+                          "description": "한 번에 결제하는 금액. 켠 적이 없으면 null."
+                        },
+                        "state": {
+                          "type": "string",
+                          "nullable": true,
+                          "enum": [
+                            "ready",
+                            "waiting",
+                            "checking",
+                            "failed",
+                            "limited",
+                            null
+                          ],
+                          "description": "ready 는 잔액이 기준보다 적어지면 결제, waiting 은 잔액이 기준 이상이 된 뒤부터 작동, checking 은 결제 결과 확인 중, failed 는 결제가 되지 않아 직접 충전이 필요함, limited 는 24시간 결제 횟수를 다 써 기다리는 중. 꺼져 있으면 null."
+                        },
+                        "disabledReason": {
+                          "type": "string",
+                          "nullable": true,
+                          "enum": [
+                            "user",
+                            "card_removed",
+                            "card_replaced",
+                            "no_lines",
+                            "holder_left",
+                            null
+                          ],
+                          "description": "마지막으로 꺼진 까닭"
+                        },
+                        "paymentMethodId": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "저장한 카드. 켤 때 그대로 보냅니다."
+                        },
+                        "cardConsented": {
+                          "type": "boolean",
+                          "description": "저장한 카드를 자동 충전에 쓸 수 있으면 true. 카드 주인의 동의가 없거나 등록한 사람이 번호를 모두 반납했으면 false 이고 카드를 다시 등록해야 켤 수 있습니다."
+                        },
+                        "termsVersion": {
+                          "type": "string",
+                          "description": "지금 동의 내용의 판"
                         }
                       }
                     },
@@ -15886,6 +16336,10 @@
                           "at": {
                             "type": "string",
                             "format": "date-time"
+                          },
+                          "auto": {
+                            "type": "boolean",
+                            "description": "자동 충전이면 true. 그 밖에는 없습니다."
                           }
                         }
                       }
@@ -16037,6 +16491,186 @@
         }
       }
     },
+    "/v1/topup-sessions/{token}/delegation": {
+      "parameters": [
+        {
+          "name": "token",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "충전 링크 토큰(파트너가 최종이용자에게 건넨 주소의 마지막 부분)"
+        }
+      ],
+      "post": {
+        "operationId": "delegateTopupLine",
+        "summary": "관리 위임",
+        "description": "명의자가 번호 하나의 관리를 파트너에게 위임합니다. 본인인증한 기기만 됩니다. 이미 위임한 번호도 204입니다.",
+        "tags": [
+          "TopupSessions"
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "clientSecret",
+                  "number"
+                ],
+                "properties": {
+                  "number": {
+                    "type": "string",
+                    "description": "지갑 조회의 lines에 있는 번호"
+                  },
+                  "clientSecret": {
+                    "type": "string",
+                    "description": "본인인증을 시작할 때 받은 이 기기의 비밀값"
+                  }
+                }
+              },
+              "example": {
+                "clientSecret": "browser-session-secret",
+                "number": "07012345678"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "위임을 기록하고 번호를 연결함"
+          },
+          "400": {
+            "description": "number 없음(VALIDATION)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "본인인증 필요(NOT_VERIFIED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "링크(INVALID_TOKEN) 또는 번호(LINE_NOT_FOUND)를 찾을 수 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "파트너에게 연결할 수 없음(PARTNER_UNAVAILABLE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/topup-sessions/{token}/delegation/revoke": {
+      "parameters": [
+        {
+          "name": "token",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "충전 링크 토큰(파트너가 최종이용자에게 건넨 주소의 마지막 부분)"
+        }
+      ],
+      "post": {
+        "operationId": "revokeTopupLineDelegation",
+        "summary": "관리 위임 철회",
+        "description": "명의자가 관리 위임을 철회합니다. 파트너는 바로 번호를 쓸 수 없고, 번호 명의와 잔액은 그대로입니다. 본인인증한 기기만 됩니다.",
+        "tags": [
+          "TopupSessions"
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "clientSecret",
+                  "number"
+                ],
+                "properties": {
+                  "number": {
+                    "type": "string",
+                    "description": "지갑 조회의 lines에 있는 번호"
+                  },
+                  "clientSecret": {
+                    "type": "string",
+                    "description": "본인인증을 시작할 때 받은 이 기기의 비밀값"
+                  }
+                }
+              },
+              "example": {
+                "clientSecret": "browser-session-secret",
+                "number": "07012345678"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "철회함(이미 끊겨 있어도 204)"
+          },
+          "400": {
+            "description": "number 없음(VALIDATION)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "본인인증 필요(NOT_VERIFIED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "링크(INVALID_TOKEN) 또는 번호(LINE_NOT_FOUND)를 찾을 수 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/topup-sessions/{token}/refunds": {
       "parameters": [
         {
@@ -16152,7 +16786,7 @@
       "get": {
         "operationId": "listResaleLines",
         "summary": "관리번호 회선 잔액",
-        "description": "관리번호 요금제로 발급된 회선(지금 쓰는 것)의 잔액·상태·이번 달 사용량과 충전 링크입니다. 최근 발급이 먼저입니다.",
+        "description": "고객이 관리를 위임한 요금제 회선의 잔액·상태·이번 달 사용량과 충전 링크입니다. 최근 발급이 먼저입니다.",
         "tags": [
           "PartnerPlans"
         ],
@@ -16169,6 +16803,10 @@
                       "items": {
                         "$ref": "#/components/schemas/ResaleLine"
                       }
+                    },
+                    "undelegatedCount": {
+                      "type": "integer",
+                      "description": "개통했지만 고객이 관리를 위임하지 않았거나 철회한 회선 수. 그 번호는 목록에 나오지 않습니다."
                     }
                   }
                 }
@@ -16285,7 +16923,7 @@
       "get": {
         "operationId": "listPartnerPlans",
         "summary": "관리번호 요금제 목록",
-        "description": "관리번호 최종이용자에게 파는 요금제 목록입니다(보관한 것 포함). 관리번호 요금제가 꺼진 계정은 `enabled: false` 와 빈 목록을 받습니다.",
+        "description": "한국AI통신이 정한 관리번호 통신 요금제 목록입니다. 발급 링크를 만들 때 `partnerPlanId`로 하나를 붙입니다. 요금은 만들거나 바꿀 수 없습니다.\n새 링크에 붙일 수 없는 지난 요금제는 이 계정의 회선이 쓰고 있을 때만 함께 나옵니다. 관리번호 요금제가 꺼진 계정은 `enabled: false` 를 받습니다.",
         "tags": [
           "PartnerPlans"
         ],
@@ -16302,135 +16940,6 @@
           },
           "401": {
             "description": "인증 실패",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "operationId": "createPartnerPlan",
-        "summary": "관리번호 요금제 만들기",
-        "description": "요금제를 만들고 1판을 저장합니다. 단가는 공개 요금표 첫 구간 단가(부가세 포함)보다 낮을 수 없고,\n월 기본료는 포함량을 같은 단가로 계산한 금액보다 낮을 수 없습니다. 어긋나면 400 `INVALID_PLAN` 과 `issues` 를 줍니다.",
-        "tags": [
-          "PartnerPlans"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "name",
-                  "price"
-                ],
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 60,
-                    "example": "오토콜 기본"
-                  },
-                  "price": {
-                    "$ref": "#/components/schemas/PartnerPlanPrice"
-                  }
-                },
-                "example": {
-                  "name": "오토콜 기본",
-                  "price": {
-                    "monthlyFeeKrw": 30000,
-                    "included": {
-                      "number": 1,
-                      "inbound": 300,
-                      "outbound": 500,
-                      "sms": 300
-                    },
-                    "rates": {
-                      "inbound": [
-                        {
-                          "upto": null,
-                          "price": 5
-                        }
-                      ],
-                      "outbound": [
-                        {
-                          "upto": 10000,
-                          "price": 45
-                        },
-                        {
-                          "upto": null,
-                          "price": 40
-                        }
-                      ],
-                      "sms": [
-                        {
-                          "upto": null,
-                          "price": 20
-                        }
-                      ],
-                      "lms": [
-                        {
-                          "upto": null,
-                          "price": 50
-                        }
-                      ],
-                      "mms": [
-                        {
-                          "upto": null,
-                          "price": 120
-                        }
-                      ],
-                      "number": [
-                        {
-                          "upto": null,
-                          "price": 3000
-                        }
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "만든 요금제",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PartnerPlan"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "이름(INVALID_NAME) 또는 가격(INVALID_PLAN)이 맞지 않음",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "인증 실패",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "관리번호 요금제가 켜지지 않은 계정(RESALE_DISABLED)",
             "content": {
               "application/json": {
                 "schema": {
@@ -16482,241 +16991,6 @@
           },
           "401": {
             "description": "인증 실패",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "요금제를 찾을 수 없음(PLAN_NOT_FOUND)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/accounts/{accountId}/partner-plans/{planId}/versions": {
-      "parameters": [
-        {
-          "name": "accountId",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "string"
-          },
-          "description": "계정 ID"
-        },
-        {
-          "name": "planId",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "string"
-          },
-          "description": "요금제 ID"
-        }
-      ],
-      "post": {
-        "operationId": "createPartnerPlanVersion",
-        "summary": "관리번호 요금제 가격 바꾸기(새 판)",
-        "description": "새 판을 저장합니다. 판은 고칠 수 없고, 이미 발급된 회선은 원래 판 그대로입니다. 새 링크부터 새 판을 씁니다.\n지금 판과 가격이 같으면 409 `PLAN_UNCHANGED` 입니다.",
-        "tags": [
-          "PartnerPlans"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "price"
-                ],
-                "properties": {
-                  "price": {
-                    "$ref": "#/components/schemas/PartnerPlanPrice"
-                  }
-                },
-                "example": {
-                  "price": {
-                    "monthlyFeeKrw": 30000,
-                    "included": {
-                      "number": 1,
-                      "inbound": 300,
-                      "outbound": 500,
-                      "sms": 300
-                    },
-                    "rates": {
-                      "inbound": [
-                        {
-                          "upto": null,
-                          "price": 5
-                        }
-                      ],
-                      "outbound": [
-                        {
-                          "upto": 10000,
-                          "price": 45
-                        },
-                        {
-                          "upto": null,
-                          "price": 40
-                        }
-                      ],
-                      "sms": [
-                        {
-                          "upto": null,
-                          "price": 20
-                        }
-                      ],
-                      "lms": [
-                        {
-                          "upto": null,
-                          "price": 50
-                        }
-                      ],
-                      "mms": [
-                        {
-                          "upto": null,
-                          "price": 120
-                        }
-                      ],
-                      "number": [
-                        {
-                          "upto": null,
-                          "price": 3000
-                        }
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "새 판이 붙은 요금제",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PartnerPlan"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "가격이 맞지 않음(INVALID_PLAN)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "인증 실패",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "관리번호 요금제가 켜지지 않은 계정(RESALE_DISABLED)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "요금제를 찾을 수 없음(PLAN_NOT_FOUND)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "보관한 요금제(PLAN_ARCHIVED) 또는 가격이 같음(PLAN_UNCHANGED)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/accounts/{accountId}/partner-plans/{planId}/archive": {
-      "parameters": [
-        {
-          "name": "accountId",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "string"
-          },
-          "description": "계정 ID"
-        },
-        {
-          "name": "planId",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "string"
-          },
-          "description": "요금제 ID"
-        }
-      ],
-      "post": {
-        "operationId": "archivePartnerPlan",
-        "summary": "관리번호 요금제 보관",
-        "description": "보관한 요금제는 새 링크에 쓸 수 없습니다. 이미 발급된 회선은 그대로 계산합니다. 되돌릴 수 없습니다.",
-        "tags": [
-          "PartnerPlans"
-        ],
-        "responses": {
-          "200": {
-            "description": "보관한 요금제",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PartnerPlan"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "인증 실패",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "관리번호 요금제가 켜지지 않은 계정(RESALE_DISABLED)",
             "content": {
               "application/json": {
                 "schema": {
@@ -17459,6 +17733,16 @@
                   "Url": {
                     "type": "string",
                     "description": "VoiceML을 반환할 URL. CallFlowId·AgentId와 배타."
+                  },
+                  "FaxDocumentId": {
+                    "type": "string",
+                    "description": "전화 대신 팩스로 보낼 문서. `POST /v2/fax-documents` 로 올린 문서의 ID 입니다. CallFlowId·AgentId·Url과 배타이고, `FaxConsentConfirmed` 가 필요합니다. MachineDetection 은 쓸 수 없습니다. 문서를 끝까지 보내지 못하면 전화가 연결됐더라도 `failed` 이고, `Rounds[].On` 에 `failed` 를 넣으면 다시 보냅니다.",
+                    "example": "FD0123456789abcdef0123456789abcdef"
+                  },
+                  "FaxConsentConfirmed": {
+                    "type": "boolean",
+                    "description": "받는 사람이 모두 팩스 수신에 동의했음을 확인했습니다. `FaxDocumentId` 와 함께 `true` 로 보내야 합니다.",
+                    "example": true
                   },
                   "Tasks": {
                     "type": "array",
@@ -22301,7 +22585,7 @@
               "type": "string",
               "format": "email"
             },
-            "description": "**받은 메일이 실제로 배달된 주소** 필터(정확히 일치).\n\n한 도메인에 `support@`·`sales@` 처럼 여러 주소를 두고 처리를 나눈다면 이 필터를\n쓰십시오. ⚠️ 숨은 참조(BCC)로 온 메일은 `to` 헤더에 주소가 없으므로 `to` 로는\n찾을 수 없습니다.",
+            "description": "**받은 메일이 실제로 배달된 주소** 필터. 주소 전체가 일치해야 하며 **대소문자는\n구분하지 않습니다.** `support@example.com` 으로 찾으면 `Support@Example.com` 앞으로\n온 메일도 나옵니다.\n\n한 도메인에 `support@`·`sales@` 처럼 여러 주소를 두고 처리를 나눈다면 이 필터를\n쓰십시오. ⚠️ 숨은 참조(BCC)로 온 메일은 `to` 헤더에 주소가 없으므로 `to` 로는\n찾을 수 없습니다.",
             "example": "support@example.com"
           },
           {
@@ -27630,7 +27914,7 @@
       "delete": {
         "operationId": "deleteRingbackAudio",
         "summary": "연결음 음원 삭제",
-        "description": "연결음 음원을 보관함에서 삭제합니다. 삭제한 음원은 되돌릴 수 없습니다.\n\n그 음원을 쓰는 번호가 있으면 `409 ringback_audio_in_use` 로 거절하고 응답의 `numbers` 에 그 번호들을 담습니다.\n번호의 연결음 설정을 바꾼 뒤 다시 요청합니다.",
+        "description": "연결음 음원을 보관함에서 삭제합니다. 삭제한 음원은 되돌릴 수 없습니다.\n\n그 음원을 쓰는 번호가 있으면 `409 ringback_audio_in_use` 로 거절하고 응답의 `numbers` 에 그 번호들을 담습니다.\n번호에서 다른 음원으로 바꾼 뒤 다시 요청합니다.",
         "tags": [
           "RingbackAudios"
         ],
@@ -28919,8 +29203,10 @@
                     "type": "string",
                     "enum": [
                       "udp",
+                      "tcp",
                       "tls"
                     ],
+                    "description": "시그널링 전송 방식. tcp 는 외부 SIP 인증(outboundAuth)을 쓰는 엔드포인트에서만 쓸 수 있습니다.",
                     "default": "udp"
                   },
                   "mediaCrypto": {
@@ -29164,8 +29450,10 @@
                     "type": "string",
                     "enum": [
                       "udp",
+                      "tcp",
                       "tls"
-                    ]
+                    ],
+                    "description": "시그널링 전송 방식. tcp 는 외부 SIP 인증(outboundAuth)을 쓰는 엔드포인트에서만 쓸 수 있습니다."
                   },
                   "mediaCrypto": {
                     "type": "string",
@@ -31133,6 +31421,1152 @@
         }
       }
     },
+    "/v2/fax-documents": {
+      "post": {
+        "operationId": "createFaxDocument",
+        "summary": "팩스 문서 올리기",
+        "description": "보낼 PDF 를 올립니다. 응답의 `documentId` 로 `POST /v2/faxes` 를 부릅니다. 한 번 올린 문서는 90일 동안 여러 곳에 보낼 수 있습니다.\n\n문서는 A4 흑백으로 바뀝니다. 연한 글씨와 사진은 흐려질 수 있고, 가로 문서는 세로로 돌려 보냅니다.",
+        "tags": [
+          "Faxes"
+        ],
+        "x-eov-allow-unknown-query-parameters": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "PDF 파일. 최대 10MB, 50장"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "올림",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaxDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "파일이 없음(`fax_document_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/V2Unauthorized"
+          },
+          "403": {
+            "description": "권한이 없는 키, 팩스 보내기를 사용할 수 없는 계정(`fax_send_not_enabled`), 유료 요금제가 아님(`fax_send_requires_paid_plan`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "10MB 를 넘음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "PDF 가 아니거나 열 수 없음(`fax_document_invalid`), 50장을 넘음(`fax_document_too_long`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/V2RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/V2InternalError"
+          },
+          "503": {
+            "description": "문서를 준비하는 요청이 많음(`fax_document_busy`). 잠시 뒤 다시 요청하세요",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/faxes": {
+      "get": {
+        "operationId": "listFaxes",
+        "summary": "팩스 목록",
+        "description": "주고받은 팩스를 최근 것부터 줍니다. 실패한 팩스도 `failed` 로 들어 있습니다.",
+        "tags": [
+          "Faxes"
+        ],
+        "x-eov-allow-unknown-query-parameters": false,
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "example": 20,
+            "description": "한 번에 받을 개수. 기본 20",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "example": "outbound",
+            "description": "`inbound` 는 받은 팩스, `outbound` 는 보낸 팩스만. 없으면 모두",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "inbound",
+                "outbound"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "example": "WyIyMDI2.c2ln",
+            "description": "앞 응답의 nextCursor",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "팩스 목록",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "nextCursor"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Fax"
+                      }
+                    },
+                    "nextCursor": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "다음 페이지를 받을 때 cursor 에 넣는 값. null 이면 끝"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "입력 오류 또는 쓸 수 없는 커서",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/V2Unauthorized"
+          },
+          "403": {
+            "description": "권한이 없는 키",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/V2RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/V2InternalError"
+          }
+        }
+      },
+      "post": {
+        "operationId": "sendFax",
+        "summary": "팩스 보내기",
+        "description": "올린 문서를 팩스 한 곳에 보냅니다. 응답은 접수된 상태(`queued`)이고, 결과는 `GET /v2/faxes/{faxId}` 나 `fax.sent`·`fax.failed` 웹훅으로 확인합니다.\n\n요금은 상대가 받은 장마다 38원(부가세 포함)이고 통화료는 없습니다. 도중에 끊기면 상대가 받은 장까지만 받습니다.\n한 계정에서 하루 1,000장까지 보낼 수 있습니다.",
+        "tags": [
+          "Faxes"
+        ],
+        "x-eov-allow-unknown-query-parameters": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "from",
+                  "to",
+                  "documentId"
+                ],
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32,
+                    "description": "보내는 번호. 계정에 있는 070·지역번호·대표번호",
+                    "example": "07012345678"
+                  },
+                  "to": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32,
+                    "description": "받는 팩스 번호. 국내 번호만 됩니다",
+                    "example": "0212345678"
+                  },
+                  "documentId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "description": "POST /v2/fax-documents 로 올린 문서",
+                    "example": "FD0123456789abcdef0123456789abcdef"
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "description": "같은 값으로 다시 요청하면 새로 보내지 않고 처음 팩스를 돌려줍니다",
+                    "example": "order-1024"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "접수됨",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Fax"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "입력 오류, 계정에 없는 번호(`from_not_registered`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/V2Unauthorized"
+          },
+          "403": {
+            "description": "권한이 없는 키, 팩스 보내기를 사용할 수 없는 계정(`fax_send_not_enabled`), 유료 요금제가 아님(`fax_send_requires_paid_plan`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "문서를 찾을 수 없음(`fax_document_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "같은 `idempotencyKey` 요청을 처리하는 중(`idempotency_in_progress`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "올린 지 90일이 지난 문서(`fax_document_expired`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "국내 번호가 아님(`fax_domestic_only`), 팩스를 보낼 수 없는 발신번호(`fax_from_unsupported`), 수신거부한 번호, 같은 `idempotencyKey` 로 다른 팩스를 보냄(`idempotency_key_reused`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "요청이 너무 많거나 하루 장수(`fax_daily_limit`) 또는 동시통화 한도를 넘음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/V2InternalError"
+          },
+          "503": {
+            "description": "지금 보낼 수 없음. `fax_dial_unconfirmed` 는 이미 보내고 있을 수 있으니 다시 보내지 말고 목록에서 확인하세요",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/faxes/{faxId}": {
+      "get": {
+        "operationId": "getFax",
+        "summary": "팩스 조회",
+        "description": "팩스 하나의 상태와 장수를 줍니다. 문서는 `GET /v2/faxes/{faxId}/content` 로 받습니다.",
+        "tags": [
+          "Faxes"
+        ],
+        "x-eov-allow-unknown-query-parameters": false,
+        "parameters": [
+          {
+            "name": "faxId",
+            "in": "path",
+            "required": true,
+            "description": "팩스 ID",
+            "example": "FX0123456789abcdef0123456789abcdef",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "팩스",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Fax"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "입력 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/V2Unauthorized"
+          },
+          "403": {
+            "description": "권한이 없는 키",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "팩스를 찾을 수 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/V2RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/V2InternalError"
+          }
+        }
+      }
+    },
+    "/v2/faxes/{faxId}/content": {
+      "get": {
+        "operationId": "getFaxContent",
+        "summary": "팩스 문서 받기",
+        "description": "주고받은 문서(PDF)를 받습니다. 문서는 90일 동안 보관합니다.\n\n응답은 파일이 있는 주소로 이동하는 `302` 입니다. 자동으로 이동하지 않는 클라이언트가 있습니다(`curl` 은 `-L`).\n이동한 주소는 15분 동안 쓸 수 있고, 주소를 아는 사람은 누구나 받을 수 있습니다. 저장하거나 공유하지 마세요.",
+        "tags": [
+          "Faxes"
+        ],
+        "x-eov-allow-unknown-query-parameters": false,
+        "parameters": [
+          {
+            "name": "faxId",
+            "in": "path",
+            "required": true,
+            "description": "팩스 ID",
+            "example": "FX0123456789abcdef0123456789abcdef",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "문서가 있는 주소로 이동합니다. 본문은 없습니다.",
+            "headers": {
+              "Location": {
+                "required": true,
+                "description": "PDF 를 받는 주소. 15분 동안 쓸 수 있습니다",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "입력 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/V2Unauthorized"
+          },
+          "403": {
+            "description": "권한이 없는 키",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "팩스가 없거나(`fax_not_found`), 받지 못했거나 90일이 지나 문서가 없음(`fax_content_not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "아직 받는 중(`fax_not_ready`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/V2RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/V2InternalError"
+          }
+        }
+      }
+    },
+    "/v2/voice-pass-orders": {
+      "post": {
+        "operationId": "createVoicePassOrder",
+        "summary": "통화 이용권 구매",
+        "description": "계정에 등록한 카드로 결제하고 이용권 코드를 만듭니다. 계정 소유자가 발급한 API 키만 쓸 수 있습니다. 코드는 `GET /v2/voice-pass-orders/{voicePassOrderId}/codes` 로 받습니다.\n\n코드 1개 가격은 `540원 × 이용 기간(일) ÷ 30`(원 단위 반올림)에 `26원 × 통화 시간(분)`을 더한 금액이고, 부가세를 포함합니다.\n`expectedAmountKrw` 가 실제 금액과 다르면 결제하지 않고 `422 amount_mismatch` 를 줍니다.\n\n응답을 받지 못했으면 같은 `Idempotency-Key` 로 다시 보내세요. 다시 결제하지 않고 그 주문을 줍니다.\n`status` 가 `pending` 이면 결제 결과를 확인하는 중입니다. 새 키로 다시 결제하지 말고 주문을 조회하세요.",
+        "tags": [
+          "VoicePasses"
+        ],
+        "x-eov-allow-unknown-query-parameters": false,
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "구매마다 다른 고유한 값. 기한 없이 유지됩니다. 결제가 거절된 뒤 다시 결제하려면 새 값을 쓰세요",
+            "example": "00000000-0000-4000-8000-000000000001",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "callMinutes": 30,
+                "validDays": 30,
+                "quantity": 1,
+                "expectedAmountKrw": 1320
+              },
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "callMinutes",
+                  "validDays",
+                  "quantity",
+                  "expectedAmountKrw"
+                ],
+                "properties": {
+                  "callMinutes": {
+                    "type": "integer",
+                    "minimum": 10,
+                    "maximum": 300,
+                    "multipleOf": 10,
+                    "description": "코드 1개의 통화 시간(분). 거는 전화와 받는 전화를 합한 시간이고 10분 단위입니다"
+                  },
+                  "validDays": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 365,
+                    "description": "고객이 코드를 등록한 때부터 쓸 수 있는 기간(일)"
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5000,
+                    "description": "코드 수"
+                  },
+                  "expectedAmountKrw": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "결제할 전체 금액(원, 부가세 포함)"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "만든 주문",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoicePassOrder"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "입력 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/V2Unauthorized"
+          },
+          "402": {
+            "description": "카드 결제가 거절됨(`payment_declined`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "권한이 없는 키, 소유자가 발급하지 않은 키(`owner_key_required`), 이용권을 쓸 수 없는 계정(`voice_pass_restricted`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "결제할 카드가 없음(`payment_method_required`), 미납 요금이 있음(`payment_overdue`), 이 키의 결제가 이미 실패함(`payment_failed`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "금액이 다름(`amount_mismatch`), 다른 요청에 쓴 키(`idempotency_key_reused`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/V2RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/V2InternalError"
+          }
+        }
+      },
+      "get": {
+        "operationId": "listVoicePassOrders",
+        "summary": "통화 이용권 주문 목록",
+        "description": "최근에 주문한 순서로 줍니다. 콘솔에서 산 주문도 들어 있습니다. `nextCursor` 가 `null` 이면 끝입니다.",
+        "tags": [
+          "VoicePasses"
+        ],
+        "x-eov-allow-unknown-query-parameters": false,
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "example": 20,
+            "description": "한 번에 받을 개수. 기본 20",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "example": "WyIyMDI2.c2ln",
+            "description": "앞 응답의 nextCursor",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "주문 목록",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "nextCursor"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/VoicePassOrder"
+                      }
+                    },
+                    "nextCursor": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "다음 페이지를 받을 때 cursor 에 넣는 값. null 이면 끝"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "입력 오류 또는 쓸 수 없는 커서",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/V2Unauthorized"
+          },
+          "403": {
+            "description": "권한이 없는 키",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/V2RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/V2InternalError"
+          }
+        }
+      }
+    },
+    "/v2/voice-pass-orders/{voicePassOrderId}": {
+      "get": {
+        "operationId": "getVoicePassOrder",
+        "summary": "통화 이용권 주문 조회",
+        "description": "주문의 결제 상태와 등록·취소한 코드 수를 줍니다.",
+        "tags": [
+          "VoicePasses"
+        ],
+        "x-eov-allow-unknown-query-parameters": false,
+        "parameters": [
+          {
+            "name": "voicePassOrderId",
+            "in": "path",
+            "required": true,
+            "description": "주문 ID",
+            "example": "cmjs8x2k40001qz7h3v9d5t1a",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "주문",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoicePassOrder"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "입력 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/V2Unauthorized"
+          },
+          "403": {
+            "description": "권한이 없는 키",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "주문을 찾을 수 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/V2RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/V2InternalError"
+          }
+        }
+      }
+    },
+    "/v2/voice-pass-orders/{voicePassOrderId}/codes": {
+      "get": {
+        "operationId": "listVoicePassOrderCodes",
+        "summary": "통화 이용권 코드 목록",
+        "description": "주문한 코드와 등록 상태를 줍니다. 콘솔에서 산 코드도 받을 수 있습니다.\n코드는 그대로 쓸 수 있는 값이라 API 키에 결제·구독 쓰기 권한(`write:billing`)이 필요하고, 계정 소유자가 발급한 키여야 합니다.",
+        "tags": [
+          "VoicePasses"
+        ],
+        "x-eov-allow-unknown-query-parameters": false,
+        "parameters": [
+          {
+            "name": "voicePassOrderId",
+            "in": "path",
+            "required": true,
+            "description": "주문 ID",
+            "example": "cmjs8x2k40001qz7h3v9d5t1a",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "이 상태의 코드만",
+            "example": "unused",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "unused",
+                "redeemed",
+                "canceled",
+                "blocked"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "example": 20,
+            "description": "한 번에 받을 개수. 기본 20",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "example": "WyIyMDI2.c2ln",
+            "description": "앞 응답의 nextCursor",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "코드 목록",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "nextCursor"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/VoicePassCode"
+                      }
+                    },
+                    "nextCursor": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "다음 페이지를 받을 때 cursor 에 넣는 값. null 이면 끝"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "입력 오류 또는 쓸 수 없는 커서",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/V2Unauthorized"
+          },
+          "403": {
+            "description": "권한이 없는 키, 소유자가 발급하지 않은 키(`owner_key_required`), 이용권을 쓸 수 없는 계정(`voice_pass_restricted`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "주문을 찾을 수 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "결제가 확정되지 않은 주문(`voice_pass_order_not_paid`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/V2RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/V2InternalError"
+          }
+        }
+      }
+    },
+    "/v2/voice-pass-codes/{voicePassCodeId}": {
+      "get": {
+        "operationId": "getVoicePassCode",
+        "summary": "통화 이용권 코드 조회",
+        "description": "코드를 고객이 등록했는지 확인합니다. API 키에 결제·구독 쓰기 권한(`write:billing`)이 필요하고, 계정 소유자가 발급한 키여야 합니다.",
+        "tags": [
+          "VoicePasses"
+        ],
+        "x-eov-allow-unknown-query-parameters": false,
+        "parameters": [
+          {
+            "name": "voicePassCodeId",
+            "in": "path",
+            "required": true,
+            "description": "코드 ID",
+            "example": "cmjs8x2k40003qz7h8m2c6r4b",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "코드",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoicePassCode"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "입력 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/V2Unauthorized"
+          },
+          "403": {
+            "description": "권한이 없는 키, 소유자가 발급하지 않은 키(`owner_key_required`), 이용권을 쓸 수 없는 계정(`voice_pass_restricted`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "코드를 찾을 수 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/V2RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/V2InternalError"
+          }
+        }
+      }
+    },
+    "/v2/voice-pass-codes/{voicePassCodeId}/cancel": {
+      "post": {
+        "operationId": "cancelVoicePassCode",
+        "summary": "통화 이용권 코드 취소",
+        "description": "등록 전 코드를 더는 등록할 수 없게 합니다. 이미 고객에게 보낸 코드도 취소할 수 있고, 되돌릴 수 없습니다.\n이미 취소한 코드를 다시 취소해도 `200` 입니다. 취소해도 자동으로 환불되지 않습니다. 환불은 hello@koreaaitel.com 으로 요청하세요.",
+        "tags": [
+          "VoicePasses"
+        ],
+        "x-eov-allow-unknown-query-parameters": false,
+        "parameters": [
+          {
+            "name": "voicePassCodeId",
+            "in": "path",
+            "required": true,
+            "description": "코드 ID",
+            "example": "cmjs8x2k40003qz7h8m2c6r4b",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "취소한 코드",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoicePassCode"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "입력 오류",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/V2Unauthorized"
+          },
+          "403": {
+            "description": "권한이 없는 키, 소유자가 발급하지 않은 키(`owner_key_required`), 이용권을 쓸 수 없는 계정(`voice_pass_restricted`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "코드를 찾을 수 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "이미 등록한 코드(`voice_pass_code_redeemed`), 환불 등으로 막힌 코드(`voice_pass_code_blocked`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/V2RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/V2InternalError"
+          }
+        }
+      }
+    },
     "/v2/verifications": {
       "post": {
         "operationId": "createVerification",
@@ -31165,7 +32599,7 @@
                       "sms_inbound",
                       "call_inbound"
                     ],
-                    "description": "인증 방식.\n\n- `sms` — 코드를 문자로 보냅니다.\n- `call` — 전화를 걸어 코드를 두 번 읽어 줍니다. 받지 않거나 통화가 실패하면\n  그 건은 `failed` 로 닫히고 **다시 걸지 않습니다.** 미응답은 통화료가\n  붙지 않습니다(과금 원점이 응답 시각입니다).\n- `sms_inbound` — **사용자가 우리에게 문자를 보냅니다.** 응답의 `instruction`\n  을 화면에 띄우면 됩니다. 사용자가 입력할 것이 없으므로 `check` 를 부르지\n  않고 결과는 `verification.verified` 웹훅으로 받습니다. **추가 요금이 없습니다.**\n\n- `call_inbound` — 인증이 활성화된 대표번호 또는 070이 필요합니다. 사용자가 `to` 번호로\n  `instruction.callTo` 에 전화해 `instruction.code` 와 #을 누릅니다.\n  발신번호와 코드가 모두 일치하면 `verification.verified` 웹훅을 보냅니다.\n\n발신형 둘은 사용자가 듣거나 읽은 코드를 `check` 로 대조합니다 — **호출 방법이\n같습니다.**\n\n⚠️ 수신형은 **우리가 배정한 번호**로만 됩니다. 전화 수신 인증은 계정에 인증이 활성화된 대표번호 또는 070으로만 가능합니다.",
+                    "description": "인증 방식.\n\n- `sms` — 코드를 문자로 보냅니다.\n- `call` — 전화를 걸어 코드를 두 번 읽어 줍니다. 받지 않거나 통화가 실패하면\n  그 건은 `failed` 로 닫히고 **다시 걸지 않습니다.** 미응답은 통화료가\n  붙지 않습니다(과금 원점이 응답 시각입니다). 안내 음성이 먼저 받는 번호라면\n  `playCodeOn: keypress` 를 쓰세요.\n- `sms_inbound` — **사용자가 우리에게 문자를 보냅니다.** 응답의 `instruction`\n  을 화면에 띄우면 됩니다. 사용자가 입력할 것이 없으므로 `check` 를 부르지\n  않고 결과는 `verification.verified` 웹훅으로 받습니다. **추가 요금이 없습니다.**\n\n- `call_inbound` — 인증이 활성화된 대표번호 또는 070이 필요합니다. 사용자가 `to` 번호로\n  `instruction.callTo` 에 전화해 `instruction.code` 와 #을 누릅니다.\n  발신번호와 코드가 모두 일치하면 `verification.verified` 웹훅을 보냅니다.\n\n발신형 둘은 사용자가 듣거나 읽은 코드를 `check` 로 대조합니다 — **호출 방법이\n같습니다.**\n\n⚠️ 수신형은 **우리가 배정한 번호**로만 됩니다. 전화 수신 인증은 계정에 인증이 활성화된 대표번호 또는 070으로만 가능합니다.",
                     "example": "sms"
                   },
                   "from": {
@@ -31200,10 +32634,20 @@
                     "additionalProperties": {
                       "type": "string"
                     },
-                    "description": "문안에 채울 값. `서비스명` 을 주면 문자 앞에 `[서비스명]` 으로 붙습니다. 코드는 우리가 채우므로 여기 넣지 않습니다.",
+                    "description": "문안에 채울 값. `서비스명` 을 주면 문자 앞에 `[서비스명]` 으로 붙습니다. 코드는 우리가 채우므로 여기 넣지 않습니다.\n\n`playCodeOn` 이 `keypress` 인 전화에서는 `서비스명` 을 안내에서 먼저 말합니다 (\"○○ 인증 전화입니다\"). 이때는 한글·영문·숫자와 공백·`·`·`&`·`-` 로 20자까지이고, 전화번호는 넣을 수 없습니다.",
                     "example": {
                       "서비스명": "한국AI통신"
                     }
+                  },
+                  "playCodeOn": {
+                    "type": "string",
+                    "enum": [
+                      "answer",
+                      "keypress"
+                    ],
+                    "default": "answer",
+                    "description": "`call` 에서 코드를 언제 읽어 줄지 정합니다. `keypress` 는 `channel: call` 에서만 쓸 수 있습니다.\n\n- `answer` — 전화가 연결되면 바로 읽습니다. 휴대폰 번호에 맞습니다.\n- `keypress` — \"인증번호를 들으시려면 1번을 눌러 주세요\"를 되풀이하고, **1번을 누르면**\n  읽습니다. 0507·대표번호·매장 번호처럼 안내 음성이나 자동응답이 먼저 받을 수 있는 번호에\n  맞습니다. 1분 30초쯤 아무도 누르지 않으면 끊고, 그 건은 `failed`(`call_no-input`)로 닫힙니다.",
+                    "example": "keypress"
                   },
                   "idempotencyKey": {
                     "type": "string",
@@ -34268,7 +35712,7 @@
           },
           "monthlyPrice": {
             "type": "integer",
-            "description": "월 요금(원, 부가세 포함)"
+            "description": "이 계정에 적용되는 월 요금(원, 부가세 포함). 할인이 있으면 할인된 금액입니다"
           },
           "currency": {
             "type": "string",
@@ -34279,26 +35723,26 @@
           "includedPhoneNumbers": {
             "type": "integer",
             "nullable": true,
-            "description": "기본 제공 번호 수. `null` 은 무제한"
+            "description": "이 계정에 적용되는 기본 제공 번호 수. `null` 은 무제한"
           },
           "maxConcurrentCalls": {
             "type": "integer",
-            "description": "동시통화 수"
+            "description": "요금제에 포함된 동시통화 수. 따로 추가한 동시통화는 더하지 않습니다"
           },
           "callMinutesLimit": {
             "type": "integer",
             "nullable": true,
-            "description": "월 발신 통화 분. `null` 은 무제한"
+            "description": "이 계정에 적용되는 월 발신 통화 분. `null` 은 무제한"
           },
           "inboundMinutesLimit": {
             "type": "integer",
             "nullable": true,
-            "description": "월 수신 통화 분. `null` 은 무제한"
+            "description": "이 계정에 적용되는 월 수신 통화 분. `null` 은 무제한"
           },
           "smsCountLimit": {
             "type": "integer",
             "nullable": true,
-            "description": "월 문자 건수. `null` 은 무제한"
+            "description": "이 계정에 적용되는 월 문자(SMS) 건수. `null` 은 무제한"
           }
         }
       },
@@ -34550,13 +35994,20 @@
               },
               "percent": {
                 "type": "integer",
-                "nullable": true
+                "nullable": true,
+                "description": "할인율. 요금제별 고정 금액 할인이면 `null` 이며, 금액은 `renewalBaseAmount` 로 확인합니다"
               },
               "remainingCycles": {
                 "type": "integer",
-                "nullable": true
+                "nullable": true,
+                "description": "앞으로 할인할 결제 횟수. `null` 은 횟수 제한 없음"
               }
             }
+          },
+          "renewalBaseAmount": {
+            "type": "integer",
+            "nullable": true,
+            "description": "다음 갱신 때 결제할 기본 요금(원, 부가세 포함). 할인과 예약된 요금제 변경을 반영하고 `billingMonths` 개월 치를 더한 금액입니다.\n부가서비스·초과 사용료와 크레딧은 포함하지 않습니다. 해지·정지 등으로 예정된 자동 결제가 없으면 `null` 입니다\n"
           },
           "createdAt": {
             "type": "string",
@@ -35257,6 +36708,9 @@
               "pipeline",
               "live",
               "gemini_duplex",
+              "gemini_live",
+              "ultravox",
+              "deepgram",
               "grok",
               "elevenlabs",
               "elevenlabs_agent"
@@ -36176,6 +37630,209 @@
                       "low",
                       "default",
                       "high"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "title": "Gemini Live 1",
+            "description": "구글의 실시간 음성 모델입니다. 음성은 모델이 직접 내므로 외부 TTS·STT를 쓰지 않으며, 발화 끝 감지와 끼어들기는 구글 서버가 판단해 vad·session 설정을 받지 않습니다. 요금은 모델이 처리한 음성·텍스트 토큰으로 계산됩니다.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "outputMode",
+              "llm"
+            ],
+            "properties": {
+              "outputMode": {
+                "type": "string",
+                "enum": [
+                  "gemini_live"
+                ]
+              },
+              "language": {
+                "type": "string",
+                "default": "ko"
+              },
+              "knowledge": {
+                "$ref": "#/components/schemas/AgentKnowledgeConfiguration"
+              },
+              "llm": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "provider",
+                  "model"
+                ],
+                "properties": {
+                  "provider": {
+                    "type": "string",
+                    "enum": [
+                      "gemini-live"
+                    ]
+                  },
+                  "model": {
+                    "type": "string",
+                    "enum": [
+                      "gemini-live-1"
+                    ]
+                  },
+                  "voice": {
+                    "type": "string",
+                    "default": "Kore",
+                    "description": "모델 음성 30종 중 하나입니다. 비우면 Kore입니다.",
+                    "enum": [
+                      "Achernar",
+                      "Achird",
+                      "Algenib",
+                      "Algieba",
+                      "Alnilam",
+                      "Aoede",
+                      "Autonoe",
+                      "Callirrhoe",
+                      "Charon",
+                      "Despina",
+                      "Enceladus",
+                      "Erinome",
+                      "Fenrir",
+                      "Gacrux",
+                      "Iapetus",
+                      "Kore",
+                      "Laomedeia",
+                      "Leda",
+                      "Orus",
+                      "Puck",
+                      "Pulcherrima",
+                      "Rasalgethi",
+                      "Sadachbia",
+                      "Sadaltager",
+                      "Schedar",
+                      "Sulafat",
+                      "Umbriel",
+                      "Vindemiatrix",
+                      "Zephyr",
+                      "Zubenelgenubi"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "title": "Ultravox",
+            "description": "Ultravox의 실시간 음성 모델입니다. 음성은 모델이 직접 내므로 외부 TTS·STT를 쓰지 않으며, 발화 끝 감지와 끼어들기는 Ultravox 서버가 판단해 vad·session 설정을 받지 않습니다. 요금은 모델과 연결돼 있던 시간으로, 통화마다 6초 단위로 올려 계산됩니다.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "outputMode",
+              "llm"
+            ],
+            "properties": {
+              "outputMode": {
+                "type": "string",
+                "enum": [
+                  "ultravox"
+                ]
+              },
+              "language": {
+                "type": "string",
+                "default": "ko"
+              },
+              "knowledge": {
+                "$ref": "#/components/schemas/AgentKnowledgeConfiguration"
+              },
+              "llm": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "provider"
+                ],
+                "properties": {
+                  "provider": {
+                    "type": "string",
+                    "enum": [
+                      "ultravox"
+                    ]
+                  },
+                  "model": {
+                    "type": "string",
+                    "default": "ultravox-v0.7",
+                    "enum": [
+                      "ultravox-v0.7"
+                    ]
+                  },
+                  "voice": {
+                    "type": "string",
+                    "default": "Yoona",
+                    "description": "한국어 음성 4종 중 하나입니다. 비우면 Yoona입니다.",
+                    "enum": [
+                      "Yoona",
+                      "Minji",
+                      "Seojun",
+                      "Hyunwoo"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "title": "Deepgram Voice Agent",
+            "description": "Deepgram의 실시간 음성 모델입니다. 음성은 모델이 직접 내므로 외부 TTS·STT를 쓰지 않으며, 발화 끝 감지와 끼어들기는 Deepgram 서버가 판단해 vad·session 설정을 받지 않습니다. 요금은 모델과 연결돼 있던 시간으로 계산됩니다.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "outputMode",
+              "llm"
+            ],
+            "properties": {
+              "outputMode": {
+                "type": "string",
+                "enum": [
+                  "deepgram"
+                ]
+              },
+              "language": {
+                "type": "string",
+                "default": "ko"
+              },
+              "knowledge": {
+                "$ref": "#/components/schemas/AgentKnowledgeConfiguration"
+              },
+              "llm": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "provider"
+                ],
+                "properties": {
+                  "provider": {
+                    "type": "string",
+                    "enum": [
+                      "deepgram-agent"
+                    ]
+                  },
+                  "model": {
+                    "type": "string",
+                    "default": "gpt-5.6-luna",
+                    "description": "Deepgram이 답을 만들 때 쓰는 언어 모델입니다.",
+                    "enum": [
+                      "gpt-5.6-luna"
+                    ]
+                  },
+                  "voice": {
+                    "type": "string",
+                    "default": "flux-eunji-ko",
+                    "description": "한국어 음성 6종 중 하나입니다. 비우면 flux-eunji-ko입니다.",
+                    "enum": [
+                      "flux-eunji-ko",
+                      "flux-mikyung-ko",
+                      "flux-soojin-ko",
+                      "flux-hyunwoo-ko",
+                      "flux-minjun-ko",
+                      "flux-sungmin-ko"
                     ]
                   }
                 }
@@ -37952,6 +39609,11 @@
             "example": true,
             "description": "이 번호로 받거나 거는 통화를 녹음하는지 여부. 기본 true. 계정의 통화 녹음이 꺼져 있으면 이 값과 관계없이 녹음하지 않습니다."
           },
+          "faxEnabled": {
+            "type": "boolean",
+            "example": false,
+            "description": "이 번호로 팩스도 받는지 여부. 기본 false. routingType 이 webhook·agent·callflow·stream 일 때 적용됩니다."
+          },
           "transferCallerId": {
             "type": "string",
             "enum": [
@@ -38924,6 +40586,15 @@
           },
           "partnerPlan": {
             "$ref": "#/components/schemas/PartnerPlanRef"
+          },
+          "delegationStatus": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "revoked"
+            ],
+            "description": "고객의 관리 위임 상태. 요금제로 개통한 링크에만 있습니다. pending(위임 전)과 revoked(철회)인 번호는 assignments에 나오지 않습니다."
           }
         }
       },
@@ -39283,6 +40954,10 @@
               "archived"
             ],
             "description": "보관한 요금제는 새 링크에 쓸 수 없고, 이미 발급된 회선은 그대로 계산합니다."
+          },
+          "preset": {
+            "type": "boolean",
+            "description": "한국AI통신이 정한 요금제인지. 새 링크에는 true인 요금제만 붙일 수 있습니다."
           },
           "createdAt": {
             "type": "string",
@@ -39647,6 +41322,10 @@
           },
           "url": {
             "type": "string"
+          },
+          "faxDocumentId": {
+            "type": "string",
+            "description": "팩스로 보내는 배치의 문서 ID"
           },
           "maxConcurrency": {
             "type": "integer"
@@ -40907,7 +42586,7 @@
               "type": "string",
               "format": "email"
             },
-            "description": "**실제로 이 계정에 배달된 주소.** 받은 메일에만 있습니다(보낸 메일은 `null`).\n\n⚠️ **`to` 를 보고 라우팅하지 마십시오.** 숨은 참조(BCC)로 온 메일은 `to` 에 그\n주소가 **없습니다** — 이 필드에만 있습니다. 한 도메인에 `support@`·`sales@` 처럼\n여러 주소를 두고 처리를 나눈다면 반드시 이 값을 쓰십시오.",
+            "description": "**실제로 이 계정에 배달된 주소.** 받은 메일에만 있습니다(보낸 메일은 `null`).\n\n⚠️ **`to` 를 보고 라우팅하지 마십시오.** 숨은 참조(BCC)로 온 메일은 `to` 에 그\n주소가 **없습니다** — 이 필드에만 있습니다. 한 도메인에 `support@`·`sales@` 처럼\n여러 주소를 두고 처리를 나눈다면 반드시 이 값을 쓰십시오.\n\n주소는 발신자가 적은 대소문자 그대로입니다. 값을 직접 비교할 때는 대소문자를\n무시하십시오.",
             "example": [
               "support@example.com"
             ]
@@ -43148,9 +44827,11 @@
             "type": "string",
             "enum": [
               "udp",
+              "tcp",
               "tls"
             ],
-            "example": "udp"
+            "example": "udp",
+            "description": "시그널링 전송 방식. tcp 는 외부 SIP 인증(outboundAuth)을 쓰는 엔드포인트에서만 쓸 수 있습니다."
           },
           "mediaCrypto": {
             "type": "string",
@@ -43899,6 +45580,314 @@
           }
         }
       },
+      "ErrorV2": {
+        "type": "object",
+        "required": [
+          "error",
+          "code"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "사람이 읽는 설명입니다. 바뀔 수 있습니다."
+          },
+          "code": {
+            "type": "string",
+            "description": "오류를 구분하는 값입니다. 분기는 이 값으로 하세요."
+          },
+          "errors": {
+            "type": "array",
+            "description": "입력 검증 오류일 때만 있습니다.",
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "message"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "errorCode": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "FaxDocument": {
+        "type": "object",
+        "required": [
+          "documentId",
+          "fileName",
+          "pages",
+          "createdAt"
+        ],
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "description": "문서 ID. 팩스를 보낼 때 넣습니다",
+            "example": "FD0123456789abcdef0123456789abcdef"
+          },
+          "fileName": {
+            "type": "string",
+            "description": "올린 파일 이름",
+            "example": "견적서.pdf"
+          },
+          "pages": {
+            "type": "integer",
+            "description": "팩스로 보낼 장수",
+            "example": 3
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "올린 시각. 90일 동안 보낼 수 있습니다"
+          }
+        }
+      },
+      "Fax": {
+        "type": "object",
+        "required": [
+          "faxId",
+          "callId",
+          "direction",
+          "documentId",
+          "from",
+          "to",
+          "status",
+          "pages",
+          "partial",
+          "remoteStationId",
+          "failureReason",
+          "startedAt",
+          "completedAt"
+        ],
+        "properties": {
+          "faxId": {
+            "type": "string",
+            "description": "팩스 ID",
+            "example": "FX0123456789abcdef0123456789abcdef"
+          },
+          "callId": {
+            "type": "string",
+            "description": "팩스를 주고받은 통화의 ID. 통화 기록에는 실제 연결 시간이 남습니다",
+            "example": "CA0123456789abcdef"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "inbound",
+              "outbound"
+            ],
+            "description": "`inbound` 받은 팩스, `outbound` 보낸 팩스"
+          },
+          "documentId": {
+            "type": "string",
+            "nullable": true,
+            "description": "보낸 문서의 ID. 받은 팩스는 null",
+            "example": null
+          },
+          "from": {
+            "type": "string",
+            "nullable": true,
+            "description": "보낸 번호. 번호를 숨기고 보낸 팩스를 받으면 null",
+            "example": "0212345678"
+          },
+          "to": {
+            "type": "string",
+            "description": "받은 번호",
+            "example": "07012345678"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "receiving",
+              "received",
+              "queued",
+              "sending",
+              "sent",
+              "failed"
+            ],
+            "description": "받은 팩스는 `receiving` 받는 중, `received` 받음. 보낸 팩스는 `queued` 거는 중, `sending` 보내는 중, `sent` 모두 보냄. `failed` 는 받지 못했거나 끝까지 보내지 못함"
+          },
+          "pages": {
+            "type": "integer",
+            "description": "받은 장수. 보낸 팩스는 상대가 받은 장수이고 끝난 뒤에 채워집니다",
+            "example": 3
+          },
+          "partial": {
+            "type": "boolean",
+            "description": "true 면 도중에 끊겨 앞의 `pages` 장만 주고받았습니다"
+          },
+          "remoteStationId": {
+            "type": "string",
+            "nullable": true,
+            "description": "상대 팩스기가 알려 준 번호나 이름. 상대가 정하는 값입니다",
+            "example": "02 1234 5678"
+          },
+          "failureReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "`failed` 의 이유. 값이 늘어날 수 있습니다.\n\n- 받기: `not_received` 신호는 왔지만 문서를 받지 못함, `storage_failed` 받았지만 저장하지 못함\n- 보내기: `no_answer` 받지 않음, `busy` 통화 중이거나 거절, `call_failed` 전화를 연결하지 못함, `not_accepted` 받았지만 팩스가 아님, `disconnected` 도중에 끊김\n- 공통: `start_failed` 시작하지 못함, `interrupted` 도중에 중단됨",
+            "example": null
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "받기 시작했거나 보내기를 요청한 시각"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "끝난 시각. 끝나지 않았으면 null"
+          }
+        }
+      },
+      "VoicePassOrder": {
+        "type": "object",
+        "description": "통화 이용권 주문. 상태 값과 필드는 늘어날 수 있습니다.",
+        "required": [
+          "voicePassOrderId",
+          "status",
+          "callMinutes",
+          "validDays",
+          "quantity",
+          "unitPriceKrw",
+          "amountKrw",
+          "refundedAmountKrw",
+          "redeemedCount",
+          "canceledCount",
+          "createdAt"
+        ],
+        "properties": {
+          "voicePassOrderId": {
+            "type": "string",
+            "description": "주문 ID",
+            "example": "cmjs8x2k40001qz7h3v9d5t1a"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "paid",
+              "failed",
+              "refunded",
+              "stopped"
+            ],
+            "description": "- `pending`: 결제 결과를 확인하고 있음. 다시 결제하지 말고 주문을 다시 조회하세요\n- `paid`: 결제 완료. 코드를 받을 수 있음\n- `failed`: 결제 실패. 청구되지 않음\n- `refunded`: 전액 환불. 등록 전 코드는 쓸 수 없음\n- `stopped`: 등록 전 코드의 사용을 막은 주문",
+            "example": "paid"
+          },
+          "callMinutes": {
+            "type": "integer",
+            "nullable": true,
+            "description": "코드 1개의 통화 시간(분). 결제에 실패했으면 null",
+            "example": 30
+          },
+          "validDays": {
+            "type": "integer",
+            "nullable": true,
+            "description": "코드를 등록한 때부터 쓸 수 있는 기간(일). 결제에 실패했으면 null",
+            "example": 30
+          },
+          "quantity": {
+            "type": "integer",
+            "nullable": true,
+            "description": "코드 수. 결제에 실패했으면 null",
+            "example": 1
+          },
+          "unitPriceKrw": {
+            "type": "integer",
+            "nullable": true,
+            "description": "코드 1개 가격(원, 부가세 포함). 결제에 실패했으면 null",
+            "example": 1320
+          },
+          "amountKrw": {
+            "type": "integer",
+            "description": "결제 금액(원, 부가세 포함)",
+            "example": 1320
+          },
+          "refundedAmountKrw": {
+            "type": "integer",
+            "description": "환불한 금액(원)",
+            "example": 0
+          },
+          "redeemedCount": {
+            "type": "integer",
+            "nullable": true,
+            "description": "고객이 등록한 코드 수. 결제에 실패했으면 null",
+            "example": 0
+          },
+          "canceledCount": {
+            "type": "integer",
+            "nullable": true,
+            "description": "취소한 코드 수. 결제에 실패했으면 null",
+            "example": 0
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "주문한 시각"
+          }
+        }
+      },
+      "VoicePassCode": {
+        "type": "object",
+        "description": "통화 이용권 코드. 등록한 고객의 정보와 발급된 번호는 주지 않습니다. 상태 값과 필드는 늘어날 수 있습니다.",
+        "required": [
+          "voicePassCodeId",
+          "voicePassOrderId",
+          "code",
+          "status",
+          "redeemedAt",
+          "canceledAt"
+        ],
+        "properties": {
+          "voicePassCodeId": {
+            "type": "string",
+            "description": "코드 ID. 웹훅과 취소에 쓰므로 고객에게 보낸 코드와 함께 저장하세요",
+            "example": "cmjs8x2k40003qz7h8m2c6r4b"
+          },
+          "voicePassOrderId": {
+            "type": "string",
+            "description": "주문 ID",
+            "example": "cmjs8x2k40001qz7h3v9d5t1a"
+          },
+          "code": {
+            "type": "string",
+            "description": "고객에게 전달할 코드",
+            "example": "ABCD-EFGH-JKMN"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "unused",
+              "redeemed",
+              "canceled",
+              "blocked"
+            ],
+            "description": "- `unused`: 등록 전\n- `redeemed`: 고객이 등록함\n- `canceled`: 취소함. 등록할 수 없음\n- `blocked`: 환불 등으로 주문의 남은 코드를 쓸 수 없음",
+            "example": "unused"
+          },
+          "redeemedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "고객이 등록한 시각. 등록 전이면 null"
+          },
+          "canceledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "취소한 시각. 취소하지 않았으면 null"
+          }
+        }
+      },
       "Verification": {
         "type": "object",
         "description": "발신형은 응답에 코드를 노출하지 않습니다. 수신형은 대기 중에만 instruction에 코드를 제공합니다.",
@@ -43958,6 +45947,24 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "answeredAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "`call` 통화가 연결된 시각. 사람이 받았다는 뜻은 아닙니다 — 0507·대표번호의 안내 음성이나 자동응답이 받아도 채워집니다."
+          },
+          "codeReadAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "`call` 에서 코드를 읽어 주기 시작한 시각. `playCodeOn` 이 `keypress` 면 받은 사람이 1번을 누른 시각입니다."
+          },
+          "failureReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "`status` 가 `failed` 일 때의 사유입니다. 그 밖에는 `null` 입니다. 값은 늘어날 수 있습니다.\n\n- `call_no-answer` — 받지 않음\n- `call_busy` — 통화 중\n- `call_rejected` — 거절함\n- `call_no-input` — 연결됐지만 1번을 누르지 않고 끝남(`playCodeOn` 이 `keypress` 인 건). 자동응답이\n  받았을 수 있습니다\n- `call_failed`·`call_canceled` — 통화 실패\n- `send_failed` — 문자나 전화를 내보내지 못함",
+            "example": "call_no-input"
           },
           "instruction": {
             "type": "object",
@@ -44174,30 +46181,6 @@
           }
         }
       },
-      "CallerRegistration": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "registrationId",
-          "status"
-        ],
-        "properties": {
-          "registrationId": {
-            "type": "string",
-            "pattern": "^CR_[0-9a-f]{32}$"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "active",
-              "stopped",
-              "suspended",
-              "revoked",
-              "expired"
-            ]
-          }
-        }
-      },
       "DeviceBinding": {
         "type": "object",
         "required": [
@@ -44275,16 +46258,6 @@
           "minLength": 32
         }
       },
-      "VoiceCloneSessionToken": {
-        "name": "token",
-        "in": "path",
-        "required": true,
-        "description": "녹음 링크에 포함된 1회용 고엔트로피 토큰",
-        "schema": {
-          "type": "string",
-          "minLength": 32
-        }
-      },
       "AssignmentSessionToken": {
         "name": "token",
         "in": "path",
@@ -44293,6 +46266,105 @@
         "schema": {
           "type": "string",
           "minLength": 32
+        }
+      }
+    },
+    "headers": {
+      "RequestId": {
+        "description": "요청 ID입니다. 문의할 때 알려 주세요.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "responses": {
+      "V2Unauthorized": {
+        "description": "인증 정보가 없거나 올바르지 않습니다.",
+        "headers": {
+          "x-request-id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "인증 방식"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorV2"
+            },
+            "examples": {
+              "unauthorized": {
+                "summary": "인증 정보가 없거나 틀림",
+                "value": {
+                  "error": "잘못된 자격증명",
+                  "code": "unauthorized"
+                }
+              },
+              "expired": {
+                "summary": "만료된 API 키",
+                "value": {
+                  "error": "API 키가 만료되었습니다. 콘솔에서 새 키를 발급하세요.",
+                  "code": "api_key_expired"
+                }
+              },
+              "ip": {
+                "summary": "API 키에 등록하지 않은 IP",
+                "value": {
+                  "error": "이 API 키에 등록되지 않은 IP(203.0.113.10)에서 호출했습니다.",
+                  "code": "api_key_ip_not_allowed"
+                }
+              }
+            }
+          }
+        }
+      },
+      "V2RateLimited": {
+        "description": "호출 한도를 넘었습니다. `Retry-After` 초 뒤에 다시 호출하세요.",
+        "headers": {
+          "x-request-id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Retry-After": {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "다시 호출할 때까지 기다릴 초"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorV2"
+            },
+            "example": {
+              "error": "호출 한도를 넘었습니다",
+              "code": "rate_limited"
+            }
+          }
+        }
+      },
+      "V2InternalError": {
+        "description": "서버 오류입니다. 잠시 뒤 다시 호출하세요. 계속되면 `x-request-id` 를 알려 주세요.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorV2"
+            },
+            "example": {
+              "error": "내부 서버 오류",
+              "code": "internal_error"
+            }
+          }
+        },
+        "headers": {
+          "x-request-id": {
+            "$ref": "#/components/headers/RequestId"
+          }
         }
       }
     }
